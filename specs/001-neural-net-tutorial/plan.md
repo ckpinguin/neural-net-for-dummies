@@ -156,7 +156,9 @@ site/                          # the folder that gets deployed; served exactly a
 │   │   ├── draw.js
 │   │   ├── network-diagram.js # SVG
 │   │   ├── charts.js          # SVG line charts with a table alternative
-│   │   └── pixel-image.js     # canvas heatmaps for digits, weights and gradients
+│   │   ├── pixel-image.js     # canvas heatmaps for digits, weights and gradients
+│   │   ├── dom.js             # shared helpers: element builders, numbers that follow the view, loading status
+│   │   └── formulas.js        # MathML update formulas shared by the worked example and the inspector
 │   └── util/
 │       ├── format.js          # rounding to significant digits for each view
 │       ├── mathml.js          # builds MathML with substituted numbers

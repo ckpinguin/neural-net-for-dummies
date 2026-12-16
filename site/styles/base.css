@@ -1,0 +1,715 @@
+/*
+ * Base styles: colors, typography, page layout, focus and motion (FR-031–FR-033).
+ *
+ * Colors are defined once as custom properties and redefined for dark mode. Every text color
+ * meets WCAG 2.1 AA contrast (4.5:1) on its background in both schemes, and borders that
+ * matter for using a control meet 3:1.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #fbfaf8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1efea;
+  --color-text: #1c1d21;
+  --color-text-muted: #525866;
+  --color-border: #d8d4cc;
+  --color-border-strong: #857f75;
+  --color-accent: #1d5fbf;
+  --color-accent-strong: #164a96;
+  --color-accent-contrast: #ffffff;
+  --color-focus: #b85400;
+  --color-positive: #1f5fa8;
+  --color-negative: #b3261e;
+  --color-success: #1d7238;
+  --color-error: #b3261e;
+  --color-highlight: #fff1b8;
+  --color-highlight-border: #9a7600;
+  --color-notice-bg: #fff6df;
+  --color-notice-border: #b98c00;
+
+  --font-body:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --radius: 0.5rem;
+  --gutter: 16px;
+  --reading-width: 46rem;
+  --header-height: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #131518;
+    --color-surface: #1b1e22;
+    --color-surface-2: #252930;
+    --color-text: #eceae6;
+    --color-text-muted: #a9aeb7;
+    --color-border: #363b43;
+    --color-border-strong: #7a818c;
+    --color-accent: #8db8ff;
+    --color-accent-strong: #b6d1ff;
+    --color-accent-contrast: #0c1a33;
+    --color-focus: #ffb35c;
+    --color-positive: #84b6ff;
+    --color-negative: #ff8f85;
+    --color-success: #74d491;
+    --color-error: #ff8f85;
+    --color-highlight: #3b3210;
+    --color-highlight-border: #d6b23a;
+    --color-notice-bg: #2d2614;
+    --color-notice-border: #b8901c;
+  }
+}
+
+/* ---- Reset and typography ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Anything scrolled into view (a section anchor, a focused control, a glossary entry) stops
+   below the sticky header. The offset is set on the content, not as scroll-padding-top on the
+   page: Chromium applies the page's scroll padding to the sticky header itself, so focusing the
+   view switch scrolled the page up and lost the reader's place (FR-008). On narrow screens the
+   table of contents scrolls with the page too; on wide screens it is a sticky sidebar. */
+main,
+main * {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+@media (width < 60rem) {
+  .toc * {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  margin: 2rem 0 0.75rem;
+}
+
+h2 {
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem);
+  margin-top: 1.5rem;
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+h4 {
+  font-size: 1.1rem;
+}
+
+p,
+ul,
+ol,
+dl,
+table,
+figure,
+blockquote {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-accent-strong);
+}
+
+img,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+kbd {
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  padding: 0 0.3em;
+  background: var(--color-surface);
+}
+
+/* Formulas need a font with an OpenType MATH table (stretchy brackets, script placement). The
+   generic "math" family does not find one on every system, so common ones are named first. */
+math {
+  font-family:
+    "STIX Two Math", "Cambria Math", "Latin Modern Math", "DejaVu Math TeX Gyre", "Noto Sans Math",
+    math;
+  font-size: 1.08em;
+}
+
+/* A formula on its own line scrolls sideways when it is wider than the column. The box around it
+   does the scrolling: not every browser applies overflow to <math> itself. */
+.math-block {
+  position: relative;
+  max-width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+math[display="block"] {
+  margin: 0;
+}
+
+/* Numbers line up in columns. */
+.number,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Focus: always visible for keyboard users ------------------------------------------------ */
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+main:focus,
+h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+  color: var(--color-accent-contrast);
+}
+
+/* ---- Header ----------------------------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  max-width: 76rem;
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding: 0.4rem var(--gutter);
+}
+
+.site-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.site-title a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-title__small {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* ---- Layout: contents sidebar + chapter --------------------------------------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 2.5rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+main {
+  min-width: 0;
+  padding-bottom: 3rem;
+}
+
+/* Text keeps a comfortable line length; figures and tools may use the full column width. */
+main > section > * {
+  max-width: var(--reading-width);
+}
+
+main > section > .tool,
+main > section > .figure-box {
+  max-width: none;
+}
+
+.lead {
+  font-size: 1.2rem;
+}
+
+/* With JavaScript on, only the current chapter is shown (the router marks it). Without
+   JavaScript, every chapter is shown one after another. */
+.js main > section:not(.is-active) {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-height) + 1rem);
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - 2rem);
+    overflow-y: auto;
+    padding-top: 1.5rem;
+  }
+
+  .toc summary {
+    display: none;
+  }
+}
+
+/* ---- Table of contents ------------------------------------------------------------------------- */
+
+.toc {
+  font-size: 0.95rem;
+  padding-top: 0.75rem;
+}
+
+.toc summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+}
+
+.toc__list {
+  list-style: none;
+  counter-reset: chapter;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0;
+}
+
+.toc__list li {
+  counter-increment: chapter;
+}
+
+.toc__list a,
+.toc__extra a {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.toc__list a::before {
+  content: counter(chapter);
+  flex: 0 0 1.5em;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.toc__list a:hover,
+.toc__extra a:hover {
+  background: var(--color-surface-2);
+}
+
+.toc a[aria-current="page"] {
+  background: var(--color-surface-2);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.toc__extra {
+  margin: 0;
+  padding-left: 2rem;
+}
+
+/* ---- Buttons ------------------------------------------------------------------------------------ */
+
+.button,
+button {
+  font: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.button--primary:hover {
+  background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-contrast);
+}
+
+.button--small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.92rem;
+}
+
+/* ---- Notices, callouts and figures ---------------------------------------------------------------- */
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-notice-border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--color-notice-bg);
+}
+
+.notice--page {
+  max-width: 76rem;
+  margin: 1rem auto;
+}
+
+.callout {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--color-accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--color-surface-2);
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+.callout__title {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.formula {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+
+.formula > :last-child {
+  margin-bottom: 0;
+}
+
+figure {
+  margin: 1.5rem 0;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+/* Wide content (tables, diagrams) scrolls inside its own box instead of the page (FR-033). */
+.scroll-box {
+  /* The containing block of visually hidden text inside, so that the box clips it too. */
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-border);
+  text-align: right;
+}
+
+th {
+  background: var(--color-surface-2);
+  font-weight: 600;
+}
+
+th[scope="row"],
+.text-cell {
+  text-align: left;
+}
+
+details > summary {
+  cursor: pointer;
+}
+
+/* ---- Glossary terms in the text -------------------------------------------------------------------- */
+
+/* Terms are buttons (they open a popover) styled to read like part of the sentence. */
+button.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+button.term:hover {
+  color: var(--color-accent-strong);
+}
+
+/* ---- Start page and pager ---------------------------------------------------------------------------- */
+
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  max-width: var(--reading-width);
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pager__progress {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.pager__progress p {
+  margin: 0 0 0.25rem;
+}
+
+.pager__progress progress {
+  width: 100%;
+  max-width: 14rem;
+  accent-color: var(--color-accent);
+}
+
+.pager__link {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.pager__link:hover {
+  background: var(--color-surface-2);
+}
+
+.pager__direction {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.pager__title {
+  font-weight: 600;
+}
+
+.pager__link--next {
+  text-align: right;
+}
+
+@media (min-width: 40rem) {
+  .pager {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .pager__link--previous {
+    grid-column: 1;
+  }
+
+  .pager__progress {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pager__link--next {
+    grid-column: 3;
+  }
+}
+
+/* ---- Footer -------------------------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.site-footer__inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.25rem var(--gutter) 2rem;
+}
+
+.site-footer a {
+  color: var(--color-accent);
+}
+
+.offline-status {
+  font-weight: 600;
+}
+
+/* ---- Reduced motion (FR-032): no transitions, animations or smooth scrolling ---------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- The view switch (header) ------------------------------------------------------------------------ */
+
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.view-toggle__track {
+  position: relative;
+  display: inline-block;
+  width: 2.4rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+}
+
+.view-toggle__thumb {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition: transform 0.15s ease;
+}
+
+.view-toggle[aria-checked="true"] .view-toggle__track {
+  background: var(--color-accent);
+}
+
+.view-toggle[aria-checked="true"] .view-toggle__thumb {
+  transform: translateX(1.1rem);
+}
+
+/* The active option is bold and in the normal text color; the other one is muted. */
+.view-toggle[aria-checked="false"] .view-toggle__option--beginner,
+.view-toggle[aria-checked="true"] .view-toggle__option--advanced {
+  color: var(--color-text);
+  font-weight: 700;
+}

@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "source": {
+    "name": "MNIST",
+    "authors": "Yann LeCun, Corinna Cortes, Christopher J.C. Burges",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "imageShape": [
+    28,
+    28
+  ],
+  "train": {
+    "count": 10000,
+    "perClass": 1000,
+    "images": "train-images.u8.gz",
+    "labels": "train-labels.u8.gz",
+    "sha256": {
+      "images": "591a8b1b2ce6ff06a52bdf0135acf3ced2cfa61a71ef53b54bbdb89859ee8bdf",
+      "labels": "20f2efd969952032e5fe7a2d797131ed1bb363ae48d302a0891ceb6f1dd3d84c"
+    }
+  },
+  "test": {
+    "count": 2000,
+    "perClass": 200,
+    "images": "test-images.u8.gz",
+    "labels": "test-labels.u8.gz",
+    "sha256": {
+      "images": "497a2135d145497a6cbd00b4b1387e14ae461afc14bcd1a69ed2e46b15b6f1f1",
+      "labels": "7e3d6e7f29b24342bbefb1d8829748837ced5a69c2862b9ae9b2b165ee695419"
+    }
+  },
+  "selectionSeed": 42,
+  "pretrained": {
+    "file": "pretrained-784-32-10.f32.gz",
+    "sizes": [
+      784,
+      32,
+      10
+    ],
+    "order": [
+      "W1",
+      "b1",
+      "W2",
+      "b2"
+    ],
+    "dtype": "float32-le",
+    "classLabels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "training": {
+      "examples": 60000,
+      "epochs": 15,
+      "learningRate": 0.5,
+      "batchSize": 32,
+      "seed": 42,
+      "augmentation": "shift±2px"
+    },
+    "testAccuracy": 0.954,
+    "sha256": "102f05e1ce452a99cbdfed1595f73c1d05cf54ced0131c4c14cd8356af58ace5"
+  }
+}

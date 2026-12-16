@@ -1,0 +1,4232 @@
+<!doctype html>
+<html lang="en" data-view="beginner">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neural Net for Dummies: how a network learns to read digits</title>
+    <meta
+      name="description"
+      content="An interactive, beginner-friendly tutorial that shows exactly how a neural network learns to recognize handwritten digits, down to every single weight update."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/views.css" />
+    <link rel="stylesheet" href="styles/tools.css" />
+    <script>
+      // Runs before the page is drawn. It marks that JavaScript is on (so only one chapter is
+      // shown at a time) and applies the remembered view, so the page does not flicker.
+      document.documentElement.classList.add("js");
+      try {
+        if (localStorage.getItem("nnfd.view") === "advanced") {
+          document.documentElement.dataset.view = "advanced";
+        }
+      } catch {
+        // Storage can be blocked; the beginner view is then used.
+      }
+    </script>
+    <script nomodule>
+      // Browsers without module support cannot run the tutorial's code: show every chapter, and
+      // say why the figures and tools stay empty (they run scripts, so the noscript notice stays
+      // hidden).
+      document.documentElement.classList.remove("js");
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelector('[data-notice="old-browser"]').removeAttribute("hidden");
+      });
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <h1 class="site-title">
+          <a href="#/">Neural Net <span class="site-title__small">for Dummies</span></a>
+        </h1>
+        <div class="view-switch-slot" data-slot="view-toggle">
+          <button
+            type="button"
+            class="view-toggle"
+            role="switch"
+            aria-checked="false"
+            aria-label="Advanced view"
+            aria-keyshortcuts="Alt+V"
+            data-testid="view-toggle"
+            hidden
+          >
+            <span class="view-toggle__option view-toggle__option--beginner">Beginner</span>
+            <span class="view-toggle__track" aria-hidden="true"
+              ><span class="view-toggle__thumb"></span
+            ></span>
+            <span class="view-toggle__option view-toggle__option--advanced">Advanced</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <noscript>
+      <p class="notice notice--page">
+        The explanations work without JavaScript, but the interactive figures and tools need a
+        current browser with JavaScript turned on.
+      </p>
+    </noscript>
+    <p class="notice notice--page" data-notice="old-browser" hidden>
+      The explanations work in this browser, but the interactive figures and tools need a current
+      browser.
+    </p>
+
+    <div class="layout">
+      <nav class="toc" aria-label="Chapters">
+        <details open>
+          <summary>Contents</summary>
+          <ol class="toc__list">
+            <li><a href="#/problem">The problem: reading handwritten digits</a></li>
+            <li><a href="#/images-as-numbers">Images as numbers</a></li>
+            <li><a href="#/neuron">A single neuron</a></li>
+            <li><a href="#/layers">Layers: building a network</a></li>
+            <li><a href="#/forward-pass">The forward pass: from pixels to a guess</a></li>
+            <li><a href="#/loss">Measuring the error</a></li>
+            <li><a href="#/gradient-descent">Gradient descent: walking downhill</a></li>
+            <li><a href="#/backpropagation">Backpropagation: passing the blame back</a></li>
+            <li><a href="#/weight-update">The weight update</a></li>
+            <li><a href="#/training-loop">The training loop</a></li>
+            <li><a href="#/evaluation">Testing on digits it has never seen</a></li>
+            <li><a href="#/try-it">Try it: draw your own digit</a></li>
+            <li><a href="#/next-steps">Where to go next</a></li>
+          </ol>
+          <p class="toc__extra"><a href="#/glossary">Glossary</a></p>
+        </details>
+      </nav>
+
+      <main id="main" tabindex="-1">
+        <section id="start" class="start-page" aria-labelledby="start-title">
+          <h2 id="start-title" tabindex="-1">
+            How a neural network learns to read handwritten digits
+          </h2>
+          <p class="notice" data-testid="route-notice" role="status" hidden></p>
+          <p class="lead">
+            This tutorial shows, step by step, how a computer program learns to read handwritten
+            digits by itself, and it shows you every number the program uses along the way.
+          </p>
+          <p>
+            You only need basic arithmetic: adding, multiplying and comparing numbers. Each chapter
+            takes a few minutes to read. If you want the mathematics behind it, switch to the
+            advanced view at any time.
+          </p>
+          <ul class="start-features">
+            <li>Real handwritten digits and a real network, running in your browser.</li>
+            <li>One digit followed through a complete learning step, with every number shown.</li>
+            <li>Train your own network, then draw digits for it to read.</li>
+          </ul>
+          <div class="start-actions">
+            <a class="button button--primary" href="#/problem" data-testid="start-button"
+              >Start the tutorial</a
+            >
+            <a class="button" href="#/" data-testid="continue-reading" hidden>Continue</a>
+          </div>
+        </section>
+
+        <section id="problem" class="chapter" aria-labelledby="problem-title">
+          <h2 id="problem-title" tabindex="-1">The problem: reading handwritten digits</h2>
+          <div class="v-shared">
+            <p>
+              Look at the digits below. You recognize each one at a glance, even though no two are
+              written the same way. Now imagine writing instructions that let a computer do the
+              same.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="digit-samples"></div>
+          <div class="v-shared">
+            <p>
+              You might start with rules such as “a 7 has a line at the top and a stroke going down
+              to the left”. But some people cross their 7s, some draw the top line wavy, and a hasty
+              7 can look a lot like a 1. For every rule you write, you will find handwriting that
+              breaks it.
+            </p>
+            <h3 id="learning-from-examples">Learning from examples</h3>
+            <p>
+              A
+              <button type="button" class="term" popovertarget="g-neural-network">
+                neural network
+              </button>
+              takes a different approach: nobody writes the rules. Instead, the network is shown
+              thousands of
+              <button type="button" class="term" popovertarget="g-example">examples</button>: images
+              of handwritten digits, each with its
+              <button type="button" class="term" popovertarget="g-label">label</button>, the correct
+              answer. After each example it adjusts itself slightly, so that it would do a little
+              better next time. This is called
+              <button type="button" class="term" popovertarget="g-training">training</button>.
+            </p>
+            <p>
+              The digits in this tutorial come from
+              <button type="button" class="term" popovertarget="g-mnist">MNIST</button>, a classic
+              collection of 70,000 handwritten digits. Your browser loads 12,000 of them: 10,000 to
+              learn from and 2,000 to test the network with.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-task-formally">The task, formally</h3>
+            <p>
+              This is <em>supervised classification</em>. Each example is a pair
+              <math><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo></math
+              >: an input vector
+              <math
+                ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                ><msup><mo>]</mo><mn>784</mn></msup></math
+              >
+              and the index
+              <math
+                ><mi>t</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo
+                ><mo>,</mo><mn>9</mn><mo>}</mo></math
+              >
+              of the correct class. The network is a function
+              <math
+                ><msub><mi>f</mi><mi>θ</mi></msub></math
+              >
+              with parameters <math><mi>θ</mi></math> that maps <math><mi>x</mi></math> to a vector
+              of probabilities
+              <math
+                ><mi>p</mi><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub
+                ><mo>(</mo><mi>x</mi><mo>)</mo></math
+              >
+              with
+              <math
+                ><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>≥</mo><mn>0</mn></math
+              >
+              and
+              <math
+                ><msub><mo>∑</mo><mi>k</mi></msub
+                ><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>=</mo><mn>1</mn></math
+              >. Training chooses <math><mi>θ</mi></math> to make the average loss over the
+              <math><mi>M</mi></math> training examples small:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>M</mi></munderover
+                ><mi>L</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub
+                ><mo>(</mo
+                ><msup
+                  ><mi>x</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>,</mo
+                ><msup
+                  ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>)</mo></math
+              >
+            </div>
+            <p>
+              The bundled data are a class-balanced random subset of MNIST, drawn with a fixed seed:
+              10,000 training examples (1,000 per digit) from the MNIST training set and 2,000 test
+              examples (200 per digit) from the MNIST test set.
+            </p>
+            <table class="data-table notation-table">
+              <caption>
+                Notation used in the advanced view
+              </caption>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <math><mi>N</mi></math>
+                  </th>
+                  <td class="text-cell">number of inputs: 784 (16 in the miniature network)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math><mi>H</mi></math>
+                  </th>
+                  <td class="text-cell">
+                    number of hidden neurons: 32 (3 in the miniature network)
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math><mi>K</mi></math>
+                  </th>
+                  <td class="text-cell">number of classes: 10 (3 in the miniature network)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math><mi>M</mi></math
+                    >, <math><mi>B</mi></math>
+                  </th>
+                  <td class="text-cell">number of examples, batch size</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math><mi>η</mi></math>
+                  </th>
+                  <td class="text-cell">learning rate</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math><mi>x</mi></math
+                    >, <math><mi>t</mi></math
+                    >, <math><mi>y</mi></math>
+                  </th>
+                  <td class="text-cell">
+                    input vector; index of the correct class; its one-hot vector, with
+                    <math
+                      ><msub><mi>y</mi><mi>t</mi></msub
+                      ><mo>=</mo><mn>1</mn></math
+                    >
+                    and all other entries 0
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math
+                      ><msup
+                        ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                      ></math
+                    >,
+                    <math
+                      ><msup
+                        ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                      ></math
+                    >
+                  </th>
+                  <td class="text-cell">
+                    weights and biases of the hidden layer (W1, b1 in the code)
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <math
+                      ><msup
+                        ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                      ></math
+                    >,
+                    <math
+                      ><msup
+                        ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                      ></math
+                    >
+                  </th>
+                  <td class="text-cell">
+                    weights and biases of the output layer (W2, b2 in the code)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Think of how a child learns to read. Nobody hands them a rulebook for the letter “a”.
+              They see many examples, guess, get corrected, and slowly get better. A neural network
+              learns the same way, only with numbers.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="what-you-will-learn">What you will learn</h3>
+            <ol>
+              <li>How a picture becomes a list of numbers.</li>
+              <li>What a single neuron computes, and how neurons form a network.</li>
+              <li>How the network turns a picture into a guess.</li>
+              <li>How it measures how wrong the guess was.</li>
+              <li>
+                How it works out which numbers to change, and by how much: the actual learning.
+              </li>
+              <li>
+                How it repeats this thousands of times, and how well the result reads new digits.
+              </li>
+            </ol>
+            <p>
+              Words with a dotted underline, such as
+              <button type="button" class="term" popovertarget="g-weight">weight</button>, are
+              explained in the glossary. Select one to see a short definition without losing your
+              place.
+            </p>
+          </div>
+        </section>
+
+        <section id="images-as-numbers" class="chapter" aria-labelledby="images-as-numbers-title">
+          <h2 id="images-as-numbers-title" tabindex="-1">Images as numbers</h2>
+          <div class="v-shared">
+            <p>
+              A computer cannot look at a picture the way you do. All it can work with is numbers,
+              so the first step is to turn each image into numbers.
+            </p>
+            <p>
+              Every image in the collection is a grid of 28 rows and 28 columns of tiny squares
+              called <button type="button" class="term" popovertarget="g-pixel">pixels</button>: 28
+              × 28 = 784 pixels in total. Each pixel has a brightness: 0 means white paper, 1 means
+              black ink, and the numbers in between are the shades of gray along the edges of the
+              pen strokes.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="pixel-grid"></div>
+          <p class="figure-caption v-shared">
+            Move the pointer over the digit, tap it, or select it and use the arrow keys, to read
+            the brightness of any pixel.
+          </p>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Think of a mosaic of 784 tiles, each in a shade between white and black. If you write
+              down the shade of every tile, row by row, someone else can rebuild the picture exactly
+              from your list of numbers.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="a-list-of-784-numbers">A list of 784 numbers</h3>
+            <p>
+              To give an image to the network, we read its pixels row by row, like the words on a
+              page: the 28 pixels of the first row, then the 28 of the second, and so on. The result
+              is a list of 784 numbers. That list is all the network ever sees. It does not know
+              that the numbers once formed a picture.
+            </p>
+            <p>
+              All the digits were prepared in the same way: each was scaled to fit into a 20 × 20
+              box and placed in the middle of the 28 × 28 grid. This makes the network's job easier,
+              because a digit always appears in roughly the same place and at roughly the same size.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-input-vector">The input vector</h3>
+            <p>
+              An image is stored as 784 bytes
+              <math
+                ><msub
+                  ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                ><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
+                ><mo>}</mo></math
+              >
+              for row <math><mi>r</mi></math> and column <math><mi>c</mi></math
+              >, both counted from 0. In MNIST the background is 0 and full ink is 255. Reading the
+              rows one after another and scaling to
+              <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math> gives the input vector
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msub
+                  ><mi>x</mi
+                  ><mrow><mn>28</mn><mi>r</mi><mo>+</mo><mi>c</mi><mo>+</mo><mn>1</mn></mrow></msub
+                ><mo>=</mo
+                ><mfrac
+                  ><msub
+                    ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                  ><mn>255</mn></mfrac
+                ><mo>,</mo><mspace width="2em"></mspace><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn
+                ><mo>,</mo><mn>1</mn><msup><mo>]</mo><mi>N</mi></msup
+                ><mo>⊂</mo><msup><mi>ℝ</mi><mi>N</mi></msup
+                ><mo>,</mo><mspace width="1em"></mspace><mi>N</mi><mo>=</mo><mn>784</mn
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              The network treats <math><mi>x</mi></math> as a plain list: nothing in its structure
+              says which pixels are neighbors, and it would learn equally well if all images had
+              their pixels shuffled the same way. The miniature network averages 7 × 7 blocks:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msubsup
+                  ><mi>x</mi
+                  ><mrow><mn>4</mn><mi>R</mi><mo>+</mo><mi>C</mi><mo>+</mo><mn>1</mn></mrow
+                  ><mtext>mini</mtext></msubsup
+                ><mo>=</mo><mfrac><mn>1</mn><mn>49</mn></mfrac
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>7</mn><mi>R</mi></mrow
+                  ><mrow><mn>7</mn><mi>R</mi><mo>+</mo><mn>6</mn></mrow></munderover
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>7</mn><mi>C</mi></mrow
+                  ><mrow><mn>7</mn><mi>C</mi><mo>+</mo><mn>6</mn></mrow></munderover
+                ><msub
+                  ><mi>x</mi
+                  ><mrow><mn>28</mn><mi>r</mi><mo>+</mo><mi>c</mi><mo>+</mo><mn>1</mn></mrow></msub
+                ><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>,</mo><mi>C</mi><mo>∈</mo
+                ><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn
+                ><mo>}</mo><mo>.</mo></math
+              >
+            </div>
+          </div>
+        </section>
+
+        <section id="neuron" class="chapter" aria-labelledby="neuron-title">
+          <h2 id="neuron-title" tabindex="-1">A single neuron</h2>
+          <div class="v-shared">
+            <p>
+              A neural network is built from many small units called
+              <button type="button" class="term" popovertarget="g-neuron">neurons</button>. Each
+              neuron does a very simple calculation: it takes some numbers in and gives one number
+              out.
+            </p>
+            <h3 id="three-steps">The three steps of a neuron</h3>
+            <ol class="steps">
+              <li>
+                <strong>Multiply.</strong> Each input is multiplied by its own
+                <button type="button" class="term" popovertarget="g-weight">weight</button>. The
+                weight says how much that input counts. A large positive weight means “this input
+                pushes me to fire”, a negative weight means “this input holds me back”, and a weight
+                near 0 means “this input hardly matters to me”.
+              </li>
+              <li>
+                <strong>Add.</strong> All these products are added up, together with one more
+                number, the <button type="button" class="term" popovertarget="g-bias">bias</button>.
+                The bias sets how easily the neuron fires, whatever the inputs are. The total is
+                called the
+                <button type="button" class="term" popovertarget="g-weighted-sum">
+                  weighted sum</button
+                >.
+              </li>
+              <li>
+                <strong>Squash.</strong> The weighted sum can be any number, large or small. The
+                neuron squashes it into a number between 0 and 1 with an S-shaped curve called the
+                <button type="button" class="term" popovertarget="g-sigmoid">sigmoid</button>. This
+                squashing curve is the neuron's
+                <button type="button" class="term" popovertarget="g-activation-function">
+                  activation function</button
+                >, and the result is the neuron's
+                <button type="button" class="term" popovertarget="g-activation">activation</button>:
+                how strongly it fires.
+              </li>
+            </ol>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-neuron-as-a-formula">The neuron as a formula</h3>
+            <p>
+              A neuron with weights
+              <math
+                ><mi>w</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>N</mi></msup></math
+              >
+              and bias <math><mi>b</mi><mo>∈</mo><mi>ℝ</mi></math> computes
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mi>z</mi><mo>=</mo
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>N</mi></munderover
+                ><msub><mi>w</mi><mi>i</mi></msub
+                ><msub><mi>x</mi><mi>i</mi></msub
+                ><mo>+</mo><mi>b</mi><mo>=</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi
+                ><mo>,</mo><mspace width="2em"></mspace><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo
+                ><mi>z</mi><mo>)</mo><mo>=</mo
+                ><mfrac
+                  ><mn>1</mn
+                  ><mrow
+                    ><mn>1</mn><mo>+</mo
+                    ><msup
+                      ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              The sigmoid maps <math><mi>ℝ</mi></math> onto the interval
+              <math><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></math
+              >, with
+              <math><mi>σ</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0.5</mn></math> and
+              <math
+                ><mi>σ</mi><mo>(</mo><mo>−</mo><mi>z</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo
+                ><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math
+              >. Its derivative can be written with its own output, which is the form
+              backpropagation uses:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup><mi>σ</mi><mo>′</mo></msup
+                ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo
+                ><mfrac
+                  ><msup
+                    ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+                  ><mrow
+                    ><mo>(</mo><mn>1</mn><mo>+</mo
+                    ><msup
+                      ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+                    ><msup><mo>)</mo><mn>2</mn></msup></mrow
+                  ></mfrac
+                ><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mspace width="0.17em"></mspace
+                ><mo>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo
+                ><mo>=</mo><mi>a</mi><mspace width="0.17em"></mspace><mo>(</mo><mn>1</mn><mo>−</mo
+                ><mi>a</mi><mo>)</mo><mo>.</mo></math
+              >
+            </div>
+            <p>
+              It is at most
+              <math
+                ><mfrac><mn>1</mn><mn>4</mn></mfrac></math
+              >, at <math><mi>z</mi><mo>=</mo><mn>0</mn></math
+              >, and close to 0 when <math><mo>|</mo><mi>z</mi><mo>|</mo></math> is large: a
+              saturated neuron passes almost no gradient back. Geometrically, the neuron splits the
+              input space along the hyperplane
+              <math><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></math
+              >, with <math><mi>a</mi><mo>&gt;</mo><mn>0.5</mn></math> on one side and
+              <math><mi>a</mi><mo>&lt;</mo><mn>0.5</mn></math> on the other; the length
+              <math><mo>‖</mo><mi>w</mi><mo>‖</mo></math> sets how sharp the transition is.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Picture a judge at a baking contest with a checklist. Each item on the list, such as
+              “crispy crust” or “too salty”, is worth a number of points decided in advance: those
+              are the weights, and they can be negative. The judge's mood before tasting anything is
+              the bias. The judge adds up the points, then turns the total into a calm verdict
+              between 0 (“no way”) and 1 (“winner”).
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="try-a-neuron">Try a neuron</h3>
+            <p>
+              This neuron looks at just three pixels of a handwritten digit, marked A, B and C. Move
+              the sliders to change its weights and its bias, and watch the weighted sum and the
+              activation change. Then show it a different digit: the same weights give a different
+              result, because the pixels are different.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="neuron-demo"></div>
+          <div class="v-shared">
+            <p>
+              See whether you can find weights that make the neuron fire (an activation close to 1)
+              for one of the digits but not for the others. If you can, you have built a tiny digit
+              detector by hand. A network has many neurons like this one, each looking at all 784
+              pixels, and it finds good weights by itself.
+            </p>
+            <p>
+              The weights and biases are the network's
+              <button type="button" class="term" popovertarget="g-parameter">parameters</button>:
+              the knobs that are turned when the network learns. Everything else stays fixed.
+            </p>
+          </div>
+        </section>
+
+        <section id="layers" class="chapter" aria-labelledby="layers-title">
+          <h2 id="layers-title" tabindex="-1">Layers: building a network</h2>
+          <div class="v-shared">
+            <p>
+              One neuron can only detect one simple pattern. To read digits, many neurons work
+              together, organized in
+              <button type="button" class="term" popovertarget="g-layer">layers</button>. The
+              outputs of one layer are the inputs of the next.
+            </p>
+            <h3 id="three-layers">Three layers</h3>
+            <ul>
+              <li>
+                The
+                <button type="button" class="term" popovertarget="g-input-layer">
+                  input layer
+                </button>
+                is simply the 784 brightness values of the image. It does no calculation.
+              </li>
+              <li>
+                The
+                <button type="button" class="term" popovertarget="g-hidden-layer">
+                  hidden layer
+                </button>
+                has 32 neurons. Each of them looks at all 784 pixels, with its own 784
+                <button type="button" class="term" popovertarget="g-weight">weights</button> and its
+                own <button type="button" class="term" popovertarget="g-bias">bias</button>. It is
+                called hidden because its values are not part of the answer: they are the network's
+                private intermediate results.
+              </li>
+              <li>
+                The
+                <button type="button" class="term" popovertarget="g-output-layer">
+                  output layer
+                </button>
+                has 10 neurons, one for each digit from 0 to 9. Each of them looks at the 32
+                <button type="button" class="term" popovertarget="g-activation">activations</button>
+                of the hidden layer.
+              </li>
+            </ul>
+          </div>
+          <div class="figure-box v-shared" data-figure="network-diagram"></div>
+          <div class="v-shared">
+            <p>
+              Every line in the diagram stands for a weight. Altogether the network has 784 × 32 +
+              32 × 10 = 25,408 weights and 32 + 10 = 42 biases: 25,450
+              <button type="button" class="term" popovertarget="g-parameter">parameters</button>.
+              Before training, they are small random numbers, so the network knows nothing. Learning
+              means finding good values for all of them.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="layers-as-matrices">Layers as matrices</h3>
+            <p>
+              Writing the weights of the <math><mi>H</mi></math> hidden neurons as the rows of a
+              matrix
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ></math
+              >, the whole network computes
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mi>x</mi><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo><mi>σ</mi><mo>(</mo
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo></math
+              >
+            </div>
+            <p>
+              where <math><mi>σ</mi></math> is applied to each entry separately. The shapes:
+            </p>
+            <div class="scroll-box">
+              <table class="data-table shape-table">
+                <thead>
+                  <tr>
+                    <th scope="col">symbol</th>
+                    <th scope="col">meaning</th>
+                    <th scope="col">shape</th>
+                    <th scope="col">here</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <math><mi>x</mi></math>
+                    </td>
+                    <td class="text-cell">input</td>
+                    <td>
+                      <math><mi>N</mi></math>
+                    </td>
+                    <td>784</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <math
+                        ><msup
+                          ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >
+                    </td>
+                    <td class="text-cell">
+                      hidden weights;
+                      <math
+                        ><msubsup
+                          ><mi>W</mi><mrow><mi>j</mi><mi>i</mi></mrow
+                          ><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                        ></math
+                      >
+                      connects input <math><mi>i</mi></math> to hidden neuron
+                      <math><mi>j</mi></math>
+                    </td>
+                    <td>
+                      <math><mi>H</mi><mo>×</mo><mi>N</mi></math>
+                    </td>
+                    <td>32 × 784</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <math
+                        ><msup
+                          ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >,
+                      <math
+                        ><msup
+                          ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >,
+                      <math
+                        ><msup
+                          ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >
+                    </td>
+                    <td class="text-cell">hidden biases, weighted sums and activations</td>
+                    <td>
+                      <math><mi>H</mi></math>
+                    </td>
+                    <td>32</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <math
+                        ><msup
+                          ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >
+                    </td>
+                    <td class="text-cell">
+                      output weights;
+                      <math
+                        ><msubsup
+                          ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                          ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                        ></math
+                      >
+                      connects hidden neuron <math><mi>j</mi></math> to output
+                      <math><mi>k</mi></math>
+                    </td>
+                    <td>
+                      <math><mi>K</mi><mo>×</mo><mi>H</mi></math>
+                    </td>
+                    <td>10 × 32</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <math
+                        ><msup
+                          ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >,
+                      <math
+                        ><msup
+                          ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                        ></math
+                      >, <math><mi>p</mi></math>
+                    </td>
+                    <td class="text-cell">output biases, scores and probabilities</td>
+                    <td>
+                      <math><mi>K</mi></math>
+                    </td>
+                    <td>10</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The number of parameters is
+              <math
+                ><mi>H</mi><mo>(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>K</mi
+                ><mo>(</mo><mi>H</mi><mo>+</mo><mn>1</mn><mo>)</mo></math
+              >: 25,450 for <math><mi>N</mi><mo>=</mo><mn>784</mn></math
+              >, <math><mi>H</mi><mo>=</mo><mn>32</mn></math
+              >, <math><mi>K</mi><mo>=</mo><mn>10</mn></math
+              >, and 63 for the miniature network with <math><mi>N</mi><mo>=</mo><mn>16</mn></math
+              >, <math><mi>H</mi><mo>=</mo><mi>K</mi><mo>=</mo><mn>3</mn></math
+              >. In the code, where counting starts at 0, each matrix is a
+              <code>Float64Array</code> in row-major order: the weight from input <code>i</code> to
+              hidden neuron <code>j</code> is <code>W1[j * N + i]</code>.
+            </p>
+            <p>
+              The squashing between the layers matters. Without <math><mi>σ</mi></math
+              >, the two layers would collapse into a single linear map,
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>(</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mi>x</mi><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo><msup><mi>W</mi><mo>′</mo></msup
+                ><mi>x</mi><mo>+</mo><msup><mi>b</mi><mo>′</mo></msup
+                ><mo>,</mo><mspace width="2em"></mspace><msup><mi>W</mi><mo>′</mo></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo><mspace width="1em"></mspace><msup><mi>b</mi><mo>′</mo></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo></math
+              >
+            </div>
+            <p>and the network could only draw straight boundaries between the classes.</p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Think of the hidden layer as a team of 32 specialists. Each one checks the image for
+              one kind of evidence, such as “is there ink at the top?”. The output layer is a panel
+              of ten managers, one per digit. Each manager weighs the specialists' reports and says
+              how strongly they believe the image shows their digit.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="what-hidden-neurons-look-for">What do the hidden neurons look for?</h3>
+            <p>
+              A hidden neuron has exactly one weight per pixel, so its 784 weights can be drawn as a
+              28 × 28 picture. Here are some hidden neurons of a network that has already been
+              trained. Blue pixels have positive weights: ink there makes the neuron fire more. Red
+              pixels have negative weights: ink there holds the neuron back.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="hidden-weights"></div>
+          <div class="v-shared">
+            <p>
+              Nobody designed these patterns. The network found them while learning, because they
+              turned out to be useful for telling digits apart. They rarely look like whole digits:
+              each neuron collects one piece of evidence, and the output layer combines the
+              evidence.
+            </p>
+            <h3 id="the-miniature-network">The miniature network</h3>
+            <p>
+              25,450 numbers are far too many to look at one by one. So that you can follow every
+              single number, this tutorial also uses a miniature network. It shrinks each digit to a
+              4 × 4 grid (16 inputs), has 3 hidden neurons, and only tells apart the digits 0, 1 and
+              7. With just 63 parameters, all of them fit on the screen. It works exactly like the
+              big network; only the sizes are different.
+            </p>
+          </div>
+        </section>
+
+        <section id="forward-pass" class="chapter" aria-labelledby="forward-pass-title">
+          <h2 id="forward-pass-title" tabindex="-1">The forward pass: from pixels to a guess</h2>
+          <div class="v-shared">
+            <p>
+              To read a digit, the network passes the 784 pixel values forward through its layers.
+              First, every hidden neuron computes its
+              <button type="button" class="term" popovertarget="g-weighted-sum">
+                weighted sum
+              </button>
+              and squashes it. Then every output neuron does the same with the 32 hidden
+              activations. This journey from the input to the output is called the
+              <button type="button" class="term" popovertarget="g-forward-pass">forward pass</button
+              >.
+            </p>
+            <h3 id="from-scores-to-probabilities">From scores to probabilities</h3>
+            <p>
+              The output layer works out a score for each digit. To turn the scores into an answer,
+              the network uses
+              <button type="button" class="term" popovertarget="g-softmax">softmax</button>: it
+              makes every score positive, with bigger scores growing much bigger, and then divides
+              each one by the total. The results are ten
+              <button type="button" class="term" popovertarget="g-probability">probabilities</button
+              >, one per digit, that add up to 1 (100%). The digit with the highest probability is
+              the network's
+              <button type="button" class="term" popovertarget="g-prediction">prediction</button>.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-forward-pass-in-full">The forward pass in full</h3>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mi>x</mi><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo><mspace width="1em"></mspace
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo><mi>σ</mi><mo>(</mo
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>,</mo><mspace width="1em"></mspace
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>+</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo><mspace width="1em"></mspace><mi>p</mi><mo>=</mo><mi>softmax</mi
+                ><mo>(</mo
+                ><msup
+                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>,</mo></math
+              >
+            </div>
+            <p>with the softmax</p>
+            <div class="math-block">
+              <math display="block"
+                ><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>=</mo
+                ><mfrac
+                  ><msup
+                    ><mi>e</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></msup
+                  ><mrow
+                    ><munderover
+                      ><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow
+                      ><mi>K</mi></munderover
+                    ><msup
+                      ><mi>e</mi
+                      ><msubsup
+                        ><mi>z</mi><mi>m</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>,</mo><mspace width="2em"></mspace><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo
+                ><mo>…</mo><mo>,</mo><mi>K</mi><mo>.</mo></math
+              >
+            </div>
+            <p>
+              Every
+              <math
+                ><msub><mi>p</mi><mi>k</mi></msub></math
+              >
+              is positive and together they sum to 1. Adding the same number to all scores does not
+              change <math><mi>p</mi></math
+              >, so the code subtracts
+              <math
+                ><msub><mi>max</mi><mi>m</mi></msub
+                ><mspace width="0.17em"></mspace
+                ><msubsup
+                  ><mi>z</mi><mi>m</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >
+              from every score before taking exponentials; that keeps
+              <math
+                ><msup><mi>e</mi><mi>z</mi></msup></math
+              >
+              from overflowing. The prediction is
+              <math
+                ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+                ><mo>=</mo><msub><mi>argmax</mi><mi>k</mi></msub
+                ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub></math
+              >. The forward pass costs
+              <math><mi>H</mi><mi>N</mi><mo>+</mo><mi>K</mi><mi>H</mi></math> multiply-adds, 25,408
+              for the full network: almost all of it in
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mi>x</mi></math
+              >.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Softmax is like sharing a pie among ten people according to how hungry they are. The
+              hungriest gets by far the biggest slice, everyone gets at least a crumb, and the
+              slices always add up to exactly one pie.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="the-trained-network-reads-a-7">The trained network reads a 7</h3>
+            <p>
+              Here is the trained network reading the 7 from the previous chapters. Every value is
+              computed in your browser as you read this.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="trained-forward"></div>
+          <div class="v-shared">
+            <h3 id="every-number-of-a-forward-pass">Every number of a forward pass</h3>
+            <p>
+              The miniature network lets us show every single calculation. Below, it reads the same
+              7, shrunk to 4 × 4. Its weights are still random because it has not learned anything
+              yet, so its answer is not much better than a guess. Open a hidden neuron to see each
+              multiplication.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="worked-forward"></div>
+          <div class="v-shared">
+            <p>
+              In the coming chapters this miniature network will learn from its mistake, and we will
+              come back to exactly these numbers.
+            </p>
+          </div>
+        </section>
+
+        <section id="loss" class="chapter" aria-labelledby="loss-title">
+          <h2 id="loss-title" tabindex="-1">Measuring the error</h2>
+          <div class="v-shared">
+            <p>
+              To learn from a mistake, the network first needs to know how big the mistake was. This
+              is measured by a single number, the
+              <button type="button" class="term" popovertarget="g-loss">loss</button>, also called
+              the error: 0 means a perfect answer, and the worse the answer, the bigger the number.
+            </p>
+            <p>
+              For each training image we know the correct answer from its
+              <button type="button" class="term" popovertarget="g-label">label</button>. The ideal
+              output would give the correct digit a probability of 1 and every other digit 0. The
+              error measure used here,
+              <button type="button" class="term" popovertarget="g-cross-entropy">
+                cross-entropy</button
+              >, only looks at the probability the network gave the correct digit:
+            </p>
+            <ul>
+              <li>If that probability is 1, the error is 0.</li>
+              <li>The lower that probability, the larger the error.</li>
+              <li>
+                As that probability approaches 0, the error grows faster and faster: being
+                confidently wrong is punished hardest.
+              </li>
+            </ul>
+          </div>
+          <div class="v-advanced">
+            <h3 id="cross-entropy-and-its-gradient">Cross-entropy and its gradient</h3>
+            <p>
+              With the one-hot target <math><mi>y</mi></math
+              >, the cross-entropy loss of one example is
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mi>L</mi><mo>=</mo><mo>−</mo
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>K</mi></munderover
+                ><msub><mi>y</mi><mi>k</mi></msub
+                ><mi>log</mi><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>=</mo><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace
+                ><msub><mi>p</mi><mi>t</mi></msub
+                ><mo>,</mo></math
+              >
+            </div>
+            <p>
+              using the natural logarithm. (The code evaluates
+              <math
+                ><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace><mi>max</mi><mo>(</mo
+                ><msub><mi>p</mi><mi>t</mi></msub
+                ><mo>,</mo
+                ><msup
+                  ><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup
+                ><mo>)</mo></math
+              >, so a probability that rounds to 0 gives a large but finite loss.) Its derivative
+              with respect to the probabilities is
+              <math
+                ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>=</mo><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub
+                ><mo>/</mo><msub><mi>p</mi><mi>k</mi></msub></math
+              >, and the softmax has the derivatives
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>p</mi><mi>k</mi></msub></mrow
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>z</mi><mi>j</mi></msub></mrow
+                  ></mfrac
+                ><mo>=</mo><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>(</mo><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo><mo>−</mo
+                ><msub><mi>p</mi><mi>j</mi></msub
+                ><mo>)</mo><mo>,</mo></math
+              >
+            </div>
+            <p>
+              where <math><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo></math> is 1 if
+              <math><mi>k</mi><mo>=</mo><mi>j</mi></math> and 0 otherwise. The chain rule combines
+              them:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>z</mi><mi>j</mi></msub></mrow
+                  ></mfrac
+                ><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>p</mi><mi>k</mi></msub></mrow
+                  ></mfrac
+                ><mfrac
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>p</mi><mi>k</mi></msub></mrow
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>z</mi><mi>j</mi></msub></mrow
+                  ></mfrac
+                ><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder
+                ><mfrac
+                  ><msub><mi>y</mi><mi>k</mi></msub
+                  ><msub><mi>p</mi><mi>k</mi></msub></mfrac
+                ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>(</mo><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo><mo>−</mo
+                ><msub><mi>p</mi><mi>j</mi></msub
+                ><mo>)</mo><mo>=</mo><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub
+                ><mo>+</mo><msub><mi>p</mi><mi>j</mi></msub
+                ><munder><mo>∑</mo><mi>k</mi></munder
+                ><msub><mi>y</mi><mi>k</mi></msub
+                ><mo>=</mo><msub><mi>p</mi><mi>j</mi></msub
+                ><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub
+                ><mo>,</mo></math
+              >
+            </div>
+            <p>
+              because
+              <math
+                ><msub><mo>∑</mo><mi>k</mi></msub
+                ><msub><mi>y</mi><mi>k</mi></msub
+                ><mo>=</mo><mn>1</mn></math
+              >. So the gradient with respect to the output scores is simply
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msup
+                      ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi><mo>.</mo></math
+              >
+            </div>
+            <p>
+              This is why softmax and cross-entropy are used together: the gradient stays large
+              while the answer is wrong, however confident the network is. With a squared error
+              instead, the gradient would contain the slope of the output function, which is almost
+              0 exactly when the network is confidently wrong.
+            </p>
+            <p>
+              Over <math><mi>M</mi></math> examples the loss is averaged,
+              <math
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+                ><msub><mo>∑</mo><mi>m</mi></msub
+                ><msup
+                  ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ></math
+              >. As a reference point, a network that spreads its probability evenly (<math
+                ><msub><mi>p</mi><mi>k</mi></msub
+                ><mo>=</mo><mn>1</mn><mo>/</mo><mi>K</mi></math
+              >) has
+              <math><mi>L</mi><mo>=</mo><mi>log</mi><mspace width="0.17em"></mspace><mi>K</mi></math
+              >: about 2.303 for ten classes and 1.099 for the miniature network's three.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              Think of a weather forecaster. If they announce a 10% chance of rain and it pours,
+              they deserve more criticism than if they had said 50%. Announcing 1% and getting
+              everyone soaked is worse still. The error measure works the same way: what counts is
+              how much confidence was given to what actually happened.
+            </p>
+          </aside>
+          <div class="figure-box v-shared" data-figure="error-curve"></div>
+          <div class="v-shared">
+            <p>
+              The two squares on the curve are real: the untrained miniature network gives our 7 a
+              low probability, so its error is large, while the trained network is almost certain,
+              so its error is close to 0.
+            </p>
+            <h3 id="the-average-error">The average error</h3>
+            <p>
+              One example is not enough to judge a network. During training we look at the average
+              error over many examples. The goal of learning is to make this average error as small
+              as possible.
+            </p>
+          </div>
+        </section>
+
+        <section id="gradient-descent" class="chapter" aria-labelledby="gradient-descent-title">
+          <h2 id="gradient-descent-title" tabindex="-1">Gradient descent: walking downhill</h2>
+          <div class="v-shared">
+            <p>
+              We can now measure how wrong the network is. Learning means changing its 25,450
+              <button type="button" class="term" popovertarget="g-parameter">parameters</button> so
+              that the error goes down. But which ones, in which direction, and by how much? Trying
+              random changes would take forever.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">The valley</span>
+            <p>
+              Imagine standing on a hillside in thick fog. You want to reach the bottom of the
+              valley, but you cannot see where it is. What you can do is feel with your feet which
+              way the ground slopes. So you take a step downhill, feel again, take another step, and
+              so on. Sooner or later you arrive at the bottom.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <p>
+              For the network, your position is the value of its parameters, and the height of the
+              ground is the error. The
+              <button type="button" class="term" popovertarget="g-slope">slope</button> under your
+              feet tells you, for each parameter: if this parameter grew a tiny bit, would the error
+              go up or down, and how quickly? The slopes of all the parameters together are called
+              the <button type="button" class="term" popovertarget="g-gradient">gradient</button>.
+              Stepping downhill again and again is called
+              <button type="button" class="term" popovertarget="g-gradient-descent">
+                gradient descent</button
+              >.
+            </p>
+            <h3 id="the-step-size">The step size</h3>
+            <p>
+              How big should each step be? That is set by the
+              <button type="button" class="term" popovertarget="g-learning-rate">
+                learning rate</button
+              >. Every step follows the same simple rule:
+            </p>
+            <p class="formula">new value = old value − learning rate × slope</p>
+            <p>
+              The minus sign makes us go downhill. If the error rises when the parameter grows (a
+              positive slope), the parameter is made smaller, and the other way round. A steep slope
+              gives a big step; on the flat ground near the bottom, the steps become small by
+              themselves.
+            </p>
+            <h3 id="roll-down-a-real-valley">Roll down a real valley</h3>
+            <p>
+              The curve below is real. It shows the average error of the miniature network on 300
+              training digits while one of its weights changes and all the others stay fixed. Take a
+              few steps downhill. Then start again, once with a small learning rate and once with a
+              very large one, and compare.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-update-rule">The update rule</h3>
+            <p>
+              Collect all parameters in one vector <math><mi>θ</mi></math
+              >. Gradient descent repeats
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>,</mo></math
+              >
+            </div>
+            <p>
+              where the gradient
+              <math
+                ><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover></math
+              >
+              is the vector of all partial derivatives
+              <math
+                ><mi>∂</mi><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>/</mo><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub></math
+              >
+              and <math><mi>η</mi><mo>&gt;</mo><mn>0</mn></math> is the learning rate. To first
+              order, a small step <math><mi>Δ</mi></math> changes the loss by
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>(</mo><mi>θ</mi><mo>+</mo><mi>Δ</mi><mo>)</mo><mo>≈</mo
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>+</mo><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mo>·</mo><mi>Δ</mi><mo>,</mo></math
+              >
+            </div>
+            <p>
+              and among all steps of a given length,
+              <math
+                ><mi>Δ</mi><mo>=</mo><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover></math
+              >
+              lowers this approximation the most, by
+              <math
+                ><mi>η</mi><mo>‖</mo><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><msup><mo>‖</mo><mn>2</mn></msup></math
+              >.
+            </p>
+            <h3 id="choosing-the-learning-rate">Choosing the learning rate</h3>
+            <p>
+              The approximation only holds for small steps. Near a minimum
+              <math
+                ><msup><mi>θ</mi><mo>*</mo></msup></math
+              >, the loss along one direction behaves like the parabola
+              <math
+                ><mfrac><mi>c</mi><mn>2</mn></mfrac
+                ><mo>(</mo><msub><mi>θ</mi><mi>i</mi></msub
+                ><mo>−</mo><msubsup><mi>θ</mi><mi>i</mi><mo>*</mo></msubsup
+                ><msup><mo>)</mo><mn>2</mn></msup></math
+              >
+              with curvature <math><mi>c</mi></math
+              >, and one step multiplies the distance to the minimum by
+              <math><mn>1</mn><mo>−</mo><mi>η</mi><mi>c</mi></math
+              >. The ball rolls steadily down if
+              <math><mi>η</mi><mo>&lt;</mo><mn>1</mn><mo>/</mo><mi>c</mi></math
+              >, zigzags but still settles if
+              <math
+                ><mn>1</mn><mo>/</mo><mi>c</mi><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>2</mn
+                ><mo>/</mo><mi>c</mi></math
+              >, and flies off if <math><mi>η</mi><mo>&gt;</mo><mn>2</mn><mo>/</mo><mi>c</mi></math
+              >. A network has many directions with different curvatures, and the steepest one
+              limits the learning rate that can be used.
+            </p>
+            <h3 id="averaging-over-a-batch">Averaging over a batch</h3>
+            <p>
+              Computing
+              <math
+                ><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover></math
+              >
+              over all 10,000 training examples before every step would be slow. Mini-batch
+              stochastic gradient descent averages over a batch <math><mi>ℬ</mi></math> of
+              <math><mi>B</mi></math> examples instead:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mi>g</mi><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac
+                ><munder
+                  ><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mi>ℬ</mi></mrow></munder
+                ><msub><mo>∇</mo><mi>θ</mi></msub
+                ><msup
+                  ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>,</mo><mspace width="2em"></mspace><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo
+                ><mi>η</mi><mi>g</mi><mo>.</mo></math
+              >
+            </div>
+            <p>
+              For a randomly chosen batch, <math><mi>g</mi></math> is an unbiased estimate of
+              <math
+                ><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover></math
+              >
+              whose variance falls like <math><mn>1</mn><mo>/</mo><mi>B</mi></math
+              >. Averaging rather than summing keeps the size of the step independent of
+              <math><mi>B</mi></math
+              >.
+            </p>
+            <h3 id="initialization-advanced">Where the descent starts: initialization</h3>
+            <p>
+              The weights start as random numbers, drawn uniformly from
+              <math><mo>[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi><mo>]</mo></math> with the
+              Xavier (Glorot) limit
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mi>ℓ</mi><mo>=</mo
+                ><msqrt
+                  ><mfrac
+                    ><mn>6</mn
+                    ><mrow
+                      ><msub><mi>n</mi><mtext>in</mtext></msub
+                      ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub></mrow
+                    ></mfrac
+                  ></msqrt
+                ><mo>,</mo></math
+              >
+            </div>
+            <p>
+              where
+              <math
+                ><msub><mi>n</mi><mtext>in</mtext></msub></math
+              >
+              and
+              <math
+                ><msub><mi>n</mi><mtext>out</mtext></msub></math
+              >
+              are the numbers of inputs and outputs of the layer:
+              <math><mi>ℓ</mi><mo>≈</mo><mn>0.0857</mn></math> for
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              (784 and 32) and <math><mi>ℓ</mi><mo>≈</mo><mn>0.378</mn></math> for
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              (32 and 10). The resulting variance,
+              <math
+                ><msup><mi>ℓ</mi><mn>2</mn></msup
+                ><mo>/</mo><mn>3</mn><mo>=</mo><mn>2</mn><mo>/</mo><mo>(</mo
+                ><msub><mi>n</mi><mtext>in</mtext></msub
+                ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
+                ><mo>)</mo></math
+              >, keeps the weighted sums in the range where the sigmoid is not saturated, and keeps
+              signals and gradients at a similar size from layer to layer. The biases start at 0.
+              The randomness is essential: if all weights started equal, every hidden neuron would
+              compute the same thing, receive the same gradient and stay identical forever.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="valley"></div>
+          <div class="v-shared">
+            <p>
+              With a small learning rate the ball creeps; with a large one it jumps across the
+              valley and may never settle. A real network does this for all its parameters at once:
+              every step moves each of the 25,450 numbers a little, each according to its own slope.
+              What is still missing is a fast way to find the slope of every parameter. That is the
+              subject of the next chapter.
+            </p>
+          </div>
+        </section>
+
+        <section id="backpropagation" class="chapter" aria-labelledby="backpropagation-title">
+          <h2 id="backpropagation-title" tabindex="-1">Backpropagation: passing the blame back</h2>
+          <div class="v-shared">
+            <p>
+              To take a step downhill, we need the
+              <button type="button" class="term" popovertarget="g-slope">slope</button> of every
+              weight and every bias. One way to get it would be to nudge each parameter a tiny bit
+              and measure how the error changes. But that would mean 25,450 extra
+              <button type="button" class="term" popovertarget="g-forward-pass">
+                forward passes
+              </button>
+              for every training image: far too slow.
+            </p>
+            <p>
+              <button type="button" class="term" popovertarget="g-backpropagation">
+                Backpropagation
+              </button>
+              finds all the slopes in one sweep backwards through the network, from the output
+              towards the input. The idea is to work out how much each neuron is to blame for the
+              error, starting at the output and passing the blame back, layer by layer.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              A restaurant serves a dish that is far too salty. The head chef does not blame the
+              whole kitchen equally, but looks at who contributed what. The cook who seasoned the
+              sauce gets most of the blame; the one who only washed the salad gets none. Each cook,
+              in turn, passes part of their blame on to whoever handed them a salty ingredient.
+            </p>
+          </aside>
+          <div class="v-shared">
+            <h3 id="blame-at-the-output">Step 1: blame at the output</h3>
+            <p>
+              The blame of an output neuron, its
+              <button type="button" class="term" popovertarget="g-error-signal">error signal</button
+              >, is simply its probability minus what it should have been: 1 for the correct digit
+              and 0 for every other digit. A negative blame means “should have been higher”; a
+              positive blame means “should have been lower”.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="output-blame"></div>
+          <div class="v-shared">
+            <h3 id="blame-for-hidden-neurons">Step 2: blame for the hidden neurons</h3>
+            <p>
+              A hidden neuron influenced the answer through every output it is connected to, so its
+              blame collects a share from each of them: each output's blame times the weight of the
+              connection, all added up. A strong connection to a badly wrong output brings a lot of
+              blame.
+            </p>
+            <p>
+              The total is then scaled by how sensitive the neuron was. A neuron whose activation is
+              close to 0 or close to 1 sits on a flat part of the squashing curve: changing its
+              weighted sum would hardly change what it passes on, so it receives less blame. Its
+              sensitivity is activation × (1 − activation).
+            </p>
+            <h3 id="slope-of-every-weight">Step 3: the slope of every weight</h3>
+            <p>
+              The slope of a weight is the blame of the neuron it leads into, times the value that
+              flowed through the weight. A weight that carried a big value into a much-blamed neuron
+              gets a big slope. A weight whose input was 0, such as a white pixel, gets a slope of
+              0: it played no part in this mistake, so it is left alone. For a bias, the value
+              flowing through is always 1, so its slope is simply the neuron's blame.
+            </p>
+            <p>
+              Why does this give exactly the right slopes? It is the
+              <button type="button" class="term" popovertarget="g-chain-rule">chain rule</button>:
+              the effect of a weight on the error is its effect on its neuron, times that neuron's
+              effect on the next layer, and so on along the chain. Backpropagation computes these
+              products in a clever order, so that each one is only computed once.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-chain-rule-derivation">The chain-rule derivation</h3>
+            <p>
+              We need <math><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi><mi>θ</mi></math> for every
+              parameter, for one example; the gradient for a batch is the average of these. Define
+              the error signals as the gradients with respect to the weighted sums:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msup
+                      ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>∈</mo><msup><mi>ℝ</mi><mi>K</mi></msup
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msup
+                      ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>∈</mo><msup><mi>ℝ</mi><mi>H</mi></msup
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              <strong>Output layer.</strong> From chapter 6,
+              <math
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
+              >. The score
+              <math
+                ><msubsup
+                  ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub
+                ><msubsup
+                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>+</mo
+                ><msubsup
+                  ><mi>b</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >
+              is the only quantity that depends on
+              <math
+                ><msubsup
+                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >, so
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                      ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mfrac
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                      ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo
+                ><msubsup
+                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>b</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo
+                ><msubsup
+                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              As matrices,
+              <math
+                ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>(</mo
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup></math
+              >: the outer product of a <math><mi>K</mi></math
+              >-vector and an <math><mi>H</mi></math
+              >-vector, a <math><mi>K</mi><mo>×</mo><mi>H</mi></math> matrix with the same shape as
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >. The bias gradient
+              <math
+                ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              has shape <math><mi>K</mi></math
+              >.
+            </p>
+            <p>
+              <strong>Hidden layer.</strong> The activation
+              <math
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >
+              affects the loss through every score
+              <math
+                ><msubsup
+                  ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >, so the chain rule sums over <math><mi>k</mi></math
+              >. Then
+              <math
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>=</mo><mi>σ</mi><mo>(</mo
+                ><msubsup
+                  ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>)</mo></math
+              >
+              adds the factor
+              <math
+                ><msup><mi>σ</mi><mo>′</mo></msup
+                ><mo>(</mo
+                ><msubsup
+                  ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>)</mo><mo>=</mo
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>(</mo><mn>1</mn><mo>−</mo
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>)</mo></math
+              >:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msubsup
+                  ><mi>δ</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>=</mo
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>K</mi></munderover
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mfrac
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mfrac
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msubsup
+                      ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo><mo>(</mo
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>K</mi></munderover
+                ><msubsup
+                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><msubsup
+                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><mo>)</mo
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>(</mo><mn>1</mn><mo>−</mo
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ><mo>)</mo><mo>.</mo></math
+              >
+            </div>
+            <p>As matrices:</p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>=</mo><mo>(</mo><mo>(</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>⊙</mo
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>)</mo><mo>,</mo></math
+              >
+            </div>
+            <p>
+              where
+              <math
+                ><mo>(</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup></math
+              >
+              is <math><mi>H</mi><mo>×</mo><mi>K</mi></math
+              >, so
+              <math
+                ><mo>(</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              has shape <math><mi>H</mi></math
+              >, and <math><mo>⊙</mo></math> multiplies entry by entry. The hidden parameters follow
+              exactly as in the output layer, with <math><mi>x</mi></math> in place of
+              <math
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ></math
+              >:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msup
+                      ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><msup><mi>x</mi><mi>⊤</mi></msup
+                ><mspace width="1em"></mspace><mo>(</mo><mi>H</mi><mo>×</mo><mi>N</mi><mo>)</mo
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi
+                    ><msup
+                      ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ></mrow
+                  ></mfrac
+                ><mo>=</mo
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mspace width="1em"></mspace><mo>(</mo><mi>H</mi><mo>)</mo><mo>.</mo></math
+              >
+            </div>
+            <h3 id="why-backwards-is-fast">Why going backwards is fast</h3>
+            <p>
+              The backward pass reuses
+              <math
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              for all of
+              <math
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              and costs about as much as the forward pass:
+              <math><mi>K</mi><mi>H</mi></math> multiply-adds for
+              <math
+                ><mo>(</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              and <math><mi>K</mi><mi>H</mi><mo>+</mo><mi>H</mi><mi>N</mi></math> for the two outer
+              products. Estimating all 25,450 derivatives with finite differences would instead take
+              two extra forward passes per parameter.
+            </p>
+            <h3 id="checking-the-gradients">Checking the gradients numerically</h3>
+            <p>
+              Every analytic gradient can be checked against the central difference, which needs no
+              calculus at all:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow><mi>∂</mi><mi>L</mi></mrow
+                  ><mrow
+                    ><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub></mrow
+                  ></mfrac
+                ><mo>≈</mo
+                ><mfrac
+                  ><mrow
+                    ><mi>L</mi><mo>(</mo><msub><mi>θ</mi><mi>i</mi></msub
+                    ><mo>+</mo><mi>ε</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>(</mo
+                    ><msub><mi>θ</mi><mi>i</mi></msub
+                    ><mo>−</mo><mi>ε</mi><mo>)</mo></mrow
+                  ><mrow><mn>2</mn><mi>ε</mi></mrow></mfrac
+                ><mo>,</mo><mspace width="2em"></mspace><mi>ε</mi><mo>=</mo
+                ><msup
+                  ><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              Its error shrinks like
+              <math
+                ><msup><mi>ε</mi><mn>2</mn></msup></math
+              >, so the relative error
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mfrac
+                  ><mrow
+                    ><mo>|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
+                    ><mo>−</mo><msub><mi>g</mi><mtext>numeric</mtext></msub
+                    ><mo>|</mo></mrow
+                  ><mrow
+                    ><mi>max</mi><mo>(</mo
+                    ><mrow
+                      ><mo>|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
+                      ><mo>|</mo></mrow
+                    ><mo>,</mo
+                    ><mrow
+                      ><mo>|</mo><msub><mi>g</mi><mtext>numeric</mtext></msub
+                      ><mo>|</mo></mrow
+                    ><mo>)</mo></mrow
+                  ></mfrac
+                ></math
+              >
+            </div>
+            <p>
+              should be far below
+              <math
+                ><msup
+                  ><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup
+                ></math
+              >. The tutorial's unit tests check this for every kind of parameter. Try it on the
+              miniature network and the worked example's 7:
+            </p>
+          </div>
+          <div class="figure-box v-advanced" data-figure="gradient-check"></div>
+          <div class="v-shared">
+            <h3 id="inspect-a-learning-step">Inspect a learning step yourself</h3>
+            <p>
+              The inspector below runs one learning step and lets you stop after each part of it:
+              the forward pass, the error, the blame flowing backward and the update. Select any
+              weight or bias to see the numbers its update was calculated from. The miniature
+              network shows all 63 of its parameters at once; the full-size network shows the 784
+              weights of one hidden neuron as an image.
+            </p>
+          </div>
+          <div class="tool" data-tool="inspector"></div>
+          <!-- The inspector's explanation of each phase (inspector.js shows the current one).
+               data-fill elements receive the numbers of the current learning step. -->
+          <template id="inspector-phase-texts">
+            <div data-phase="input">
+              <p class="v-beginner">
+                The network gets one digit: <span data-fill="input-count"></span> numbers between 0
+                (white) and 1 (black), one for each square of the image. The correct answer,
+                <span data-fill="digit"></span>, is kept aside to judge the result later.
+              </p>
+              <p class="v-advanced">
+                The input is the vector <math><mi>x</mi></math> with
+                <span data-fill="input-count"></span> entries in
+                <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math
+                >. The correct class is the digit <span data-fill="digit"></span>, used as the
+                one-hot vector <math><mi>y</mi></math
+                >.
+              </p>
+            </div>
+            <div data-phase="hidden-forward">
+              <p class="v-beginner">
+                Each of the <span data-fill="hidden-count"></span> hidden neurons multiplies every
+                input by its own weight, adds the results and its bias, and squashes the total into
+                a number between 0 and 1: its activation. The diagram shows the activations in the
+                hidden circles.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><msup
+                    ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>x</mi><mo>+</mo
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                and
+                <math
+                  ><msup
+                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo><mi>σ</mi><mo>(</mo
+                  ><msup
+                    ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>)</mo></math
+                >, where
+                <math
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                has shape <math><mi>H</mi><mo>×</mo><mi>N</mi></math
+                >.
+              </p>
+            </div>
+            <div data-phase="output-forward">
+              <p class="v-beginner">
+                Each output neuron adds up the hidden activations, each multiplied by its weight,
+                plus its bias. Softmax turns these scores into probabilities that add up to 1. The
+                network's guess is the digit with the highest probability:
+                <span data-fill="prediction"></span>.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><msup
+                    ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><msup
+                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>+</mo
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                and
+                <math
+                  ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
+                  ><msup
+                    ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>)</mo></math
+                >. The prediction
+                <math
+                  ><msub><mi>argmax</mi><mi>k</mi></msub
+                  ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub></math
+                >
+                is the digit <span data-fill="prediction"></span>.
+              </p>
+            </div>
+            <div data-phase="loss">
+              <p class="v-beginner">
+                The correct answer is <span data-fill="digit"></span>. The network gave it a
+                probability of <span data-fill="correct-probability"></span>, so the error is
+                <span data-fill="loss"></span>. The less sure the network was of the right answer,
+                the bigger the error.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><mi>L</mi><mo>=</mo><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace
+                  ><msub><mi>p</mi><mi>t</mi></msub></math
+                >
+                with
+                <math
+                  ><msub><mi>p</mi><mi>t</mi></msub></math
+                >
+                = <span data-fill="correct-probability"></span>, so <math><mi>L</mi></math> =
+                <span data-fill="loss"></span>.
+              </p>
+            </div>
+            <div data-phase="output-backward">
+              <p class="v-beginner">
+                Now the blame flows backward. Each output's blame is its probability minus what it
+                should have been: 1 for the correct digit, 0 for the others. The gradient of each
+                output weight is that blame times the activation that flowed through the weight.
+                Select a weight to see its numbers.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
+                >,
+                <math
+                  ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>(</mo
+                  ><msup
+                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><msup><mo>)</mo><mi>⊤</mi></msup></math
+                >
+                and
+                <math
+                  ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ></math
+                >.
+              </p>
+            </div>
+            <div data-phase="hidden-backward">
+              <p class="v-beginner">
+                Each hidden neuron collects the blame of every output it feeds, multiplied by the
+                weights that connect them, and scales it by how sensitive it was. The gradient of
+                each hidden weight is that blame times the input that flowed through the weight.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo><mo>(</mo><mo>(</mo
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><msup><mo>)</mo><mi>⊤</mi></msup
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>)</mo><mo>⊙</mo
+                  ><msup
+                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
+                  ><msup
+                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>)</mo></math
+                >,
+                <math
+                  ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><msup><mi>x</mi><mi>⊤</mi></msup></math
+                >
+                and
+                <math
+                  ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ></math
+                >.
+              </p>
+            </div>
+            <div data-phase="update">
+              <p class="v-beginner">
+                Every weight and bias takes a small step against its gradient: new value = old value
+                − learning rate × gradient, with a learning rate of
+                <span data-fill="learning-rate"></span>. All parameters change at the same time.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi
+                  ><msub><mo>∇</mo><mi>θ</mi></msub
+                  ><mi>L</mi></math
+                >
+                for every parameter, with <math><mi>η</mi></math> =
+                <span data-fill="learning-rate"></span>.
+              </p>
+            </div>
+            <div data-phase="compare">
+              <p class="v-beginner">
+                The same digit goes through the updated network. The probability of the correct
+                answer went from <span data-fill="correct-probability"></span> to
+                <span data-fill="new-probability"></span>, and the error from
+                <span data-fill="loss"></span> to <span data-fill="new-loss"></span>. Pick a digit,
+                or the same one again, to take the next learning step.
+              </p>
+              <p class="v-advanced">
+                <math
+                  ><msup><mi>L</mi><mo>′</mo></msup
+                  ><mo>=</mo><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace
+                  ><msubsup><mi>p</mi><mi>t</mi><mo>′</mo></msubsup></math
+                >
+                = <span data-fill="new-loss"></span>, compared with <math><mi>L</mi></math> =
+                <span data-fill="loss"></span> before the update. Pick a digit, or the same one
+                again, for the next step.
+              </p>
+            </div>
+          </template>
+          <div class="v-shared">
+            <p>
+              In the next chapter we put all of this together and follow one complete learning step
+              of the miniature network, number by number.
+            </p>
+          </div>
+        </section>
+
+        <section id="weight-update" class="chapter" aria-labelledby="weight-update-title">
+          <h2 id="weight-update-title" tabindex="-1">The weight update</h2>
+          <div class="v-shared">
+            <p>
+              We now have all the pieces. The
+              <button type="button" class="term" popovertarget="g-forward-pass">
+                forward pass
+              </button>
+              gives a guess; the
+              <button type="button" class="term" popovertarget="g-loss">error</button> says how
+              wrong it was;
+              <button type="button" class="term" popovertarget="g-backpropagation">
+                backpropagation
+              </button>
+              finds the slope of every parameter; and
+              <button type="button" class="term" popovertarget="g-gradient-descent">
+                gradient descent
+              </button>
+              moves each parameter a small step downhill. That last part is the
+              <button type="button" class="term" popovertarget="g-weight-update">
+                weight update</button
+              >, and together the four parts form one learning step.
+            </p>
+            <h3 id="follow-one-weight">Follow one weight</h3>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-update-equations">The update equations</h3>
+            <p>
+              For one example, as in the worked example, a learning step updates all four groups of
+              parameters at once:
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>←</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>(</mo
+                ><msup
+                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><msup><mo>)</mo><mi>⊤</mi></msup
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>←</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ><mo>,</mo></math
+              >
+            </div>
+            <div class="math-block">
+              <math display="block"
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>←</mo
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><msup><mi>x</mi><mi>⊤</mi></msup
+                ><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>←</mo
+                ><msup
+                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              Every gradient is computed from the parameters before the step; in particular,
+              <math
+                ><msup
+                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                ></math
+              >
+              uses the old
+              <math
+                ><msup
+                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                ></math
+              >. For a single weight the update reads
+              <math
+                ><msubsup
+                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><mo>←</mo
+                ><msubsup
+                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+                ><msubsup
+                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                ><msubsup
+                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                ></math
+              >. Below, it is written out with the actual numbers.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="one-weight"></div>
+          <div class="v-shared">
+            <h3 id="the-complete-learning-step">The complete learning step</h3>
+            <p>
+              Here is everything the miniature network computes for one handwritten 7: the forward
+              pass, the error, the blame of every neuron and the update of all 63 parameters. Open
+              the sections to see each calculation.
+            </p>
+          </div>
+          <div class="tool" data-tool="worked-example"></div>
+          <div class="v-shared">
+            <p>
+              One step changes every weight only a little, and it only looked at a single digit. To
+              learn to read all digits, the network repeats this step many thousands of times with
+              many different examples. That is the training loop.
+            </p>
+          </div>
+        </section>
+
+        <section id="training-loop" class="chapter" aria-labelledby="training-loop-title">
+          <h2 id="training-loop-title" tabindex="-1">The training loop</h2>
+          <div class="v-shared">
+            <p>
+              Learning from one digit is not enough.
+              <button type="button" class="term" popovertarget="g-training">Training</button>
+              repeats the learning step over and over, with all the digits of the
+              <button type="button" class="term" popovertarget="g-training-set">training set</button
+              >.
+            </p>
+            <h3 id="batches">Batches</h3>
+            <p>
+              Instead of updating the weights after every single digit, the network usually looks at
+              a small group first: a
+              <button type="button" class="term" popovertarget="g-batch">batch</button> of, say, 32
+              digits. It computes the slopes for each of them, averages the slopes, and then takes
+              one step. The average of 32 opinions points downhill more reliably than any single
+              one, so the steps are steadier.
+            </p>
+            <h3 id="epochs-and-shuffling">Epochs and shuffling</h3>
+            <p>
+              One pass through all 10,000 training digits, batch by batch, is called an
+              <button type="button" class="term" popovertarget="g-epoch">epoch</button>. Training
+              usually takes several epochs, so the network sees every digit several times.
+            </p>
+            <p>
+              Before each epoch the digits are
+              <button type="button" class="term" popovertarget="g-shuffling">shuffled</button> into
+              a new random order, so the batches are mixed differently every time. If the network
+              saw all the 0s first and then all the 1s, it would forget about the 0s while it
+              learned the 1s.
+            </p>
+          </div>
+          <div class="figure-box v-shared" data-figure="batch-sample"></div>
+          <div class="v-shared">
+            <h3 id="the-whole-loop">The whole loop</h3>
+            <ol>
+              <li>
+                Give every weight a small random starting value (<button
+                  type="button"
+                  class="term"
+                  popovertarget="g-initialization"
+                >
+                  initialization</button
+                >) and every bias the value 0.
+              </li>
+              <li>Shuffle the training digits.</li>
+              <li>
+                Take the next batch. For each digit in it: forward pass, error, backpropagation.
+              </li>
+              <li>Average the slopes over the batch and update every weight and bias.</li>
+              <li>
+                Repeat from step 3 until the epoch is over, then go back to step 2 for the next
+                epoch.
+              </li>
+            </ol>
+            <p>
+              The randomness in steps 1 and 2 comes from a
+              <button type="button" class="term" popovertarget="g-random-seed">random seed</button>:
+              a starting number for the random number generator. The same seed always gives the same
+              starting weights and the same order, so a training run can be repeated exactly.
+            </p>
+            <h3 id="train-your-own-network">Train your own network</h3>
+            <p>
+              In the training lab you can train a network yourself, right in your browser, and watch
+              the error fall and the weights take shape.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="mini-batch-sgd">Mini-batch stochastic gradient descent</h3>
+            <p>The complete procedure, as the training lab runs it:</p>
+            <ol>
+              <li>
+                Seed the random number generator (mulberry32) with the chosen seed. Draw
+                <math
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                and
+                <math
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                from the Xavier distribution (chapter 7) and set
+                <math
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo><mn>0</mn></math
+                >,
+                <math
+                  ><msup
+                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mo>=</mo><mn>0</mn></math
+                >.
+              </li>
+              <li>
+                For each epoch: shuffle the indices of the <math><mi>M</mi></math> training examples
+                with a Fisher–Yates shuffle driven by the same generator.
+              </li>
+              <li>
+                Cut the shuffled order into consecutive batches of <math><mi>B</mi></math> examples;
+                the last batch of an epoch may be smaller.
+              </li>
+              <li>
+                For each batch <math><mi>ℬ</mi></math
+                >: run the forward and backward pass for every example, add up the gradients, divide
+                by <math><mo>|</mo><mi>ℬ</mi><mo>|</mo></math> and apply
+                <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><mi>g</mi></math
+                >.
+              </li>
+              <li>
+                From time to time, measure the average loss and the accuracy on training and test
+                examples.
+              </li>
+            </ol>
+            <p>
+              An epoch makes
+              <math><mo>⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></math> updates: 313 for
+              10,000 examples in batches of 32. Because every random choice comes from the seeded
+              generator, the same seed and settings reproduce the same run, number for number.
+            </p>
+          </div>
+          <div class="tool" data-tool="lab"></div>
+        </section>
+
+        <section id="evaluation" class="chapter" aria-labelledby="evaluation-title">
+          <h2 id="evaluation-title" tabindex="-1">Testing on digits it has never seen</h2>
+          <div class="v-shared">
+            <p>
+              A network that only worked on the digits it was trained on would be useless: we want
+              it to read new handwriting. So some digits are kept aside, the
+              <button type="button" class="term" popovertarget="g-test-set">test set</button>, and
+              never used for training. Afterwards, the network's
+              <button type="button" class="term" popovertarget="g-accuracy">accuracy</button> on
+              these unseen digits shows how well it really works.
+            </p>
+          </div>
+          <aside class="callout v-beginner">
+            <span class="callout__title">An everyday comparison</span>
+            <p>
+              A teacher who wants to know whether the class has understood the material does not put
+              the exact questions from the practice sheet into the exam. The test set is the exam
+              with new questions.
+            </p>
+          </aside>
+          <div class="figure-box v-shared" data-figure="gallery"></div>
+          <div class="v-shared">
+            <p>
+              Look at the mistakes. Some are understandable, and a person might hesitate too. Others
+              look easy to us, but differ from the way that digit is usually written in the training
+              set.
+            </p>
+            <h3 id="overfitting">Overfitting</h3>
+            <p>
+              A network can do much better on its
+              <button type="button" class="term" popovertarget="g-training-set">
+                training digits
+              </button>
+              than on new ones. This is called
+              <button type="button" class="term" popovertarget="g-overfitting">overfitting</button>:
+              instead of learning what makes a 7 a 7, the network has partly memorized the
+              particular training digits, quirks and all. It is like a student who memorized the
+              answers to the practice tests: perfect at home, lost in the exam.
+            </p>
+            <p>
+              What we really want is
+              <button type="button" class="term" popovertarget="g-generalization">
+                generalization</button
+              >: doing well on new examples. Overfitting becomes more likely when the network is
+              large compared to the number of training examples, or when it trains for too long.
+              Common remedies are more training data, a smaller network, and stopping the training
+              early. In the training lab you can watch the accuracy on training digits and on test
+              digits side by side.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="measuring-generalization">Measuring generalization</h3>
+            <p>
+              The accuracy on a set of <math><mi>M</mi></math> examples is
+            </p>
+            <div class="math-block">
+              <math display="block"
+                ><mtext>accuracy</mtext><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+                ><munderover
+                  ><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow
+                  ><mi>M</mi></munderover
+                ><mo>[</mo
+                ><msup
+                  ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+                  ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>=</mo
+                ><msup
+                  ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>]</mo><mo>,</mo><mspace width="2em"></mspace
+                ><msup
+                  ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+                  ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                ><mo>=</mo><msub><mi>argmax</mi><mi>k</mi></msub
+                ><mspace width="0.17em"></mspace
+                ><msubsup
+                  ><mi>p</mi><mi>k</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup
+                ><mo>.</mo></math
+              >
+            </div>
+            <p>
+              The people who wrote the MNIST test digits did not write any of the training digits,
+              so the test accuracy measures how well the network reads the handwriting of new
+              writers. The difference between training and test accuracy (or loss) is the
+              generalization gap; a gap that keeps growing during training is the sign of
+              overfitting.
+            </p>
+            <p>
+              With 2,000 test digits, an accuracy <math><mi>a</mi></math> is known only up to a
+              standard error of
+              <math
+                ><msqrt
+                  ><mrow
+                    ><mi>a</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo><mo>/</mo
+                    ><mn>2000</mn></mrow
+                  ></msqrt
+                ></math
+              >, about 0.4 percentage points at 97%. Differences of less than about one percentage
+              point between two runs say little.
+            </p>
+            <p>
+              Strictly speaking, choices such as the learning rate or when to stop training should
+              be made on a separate validation set, so that the test set remains an unbiased final
+              check. The lab shows the test accuracy during training for illustration.
+            </p>
+          </div>
+        </section>
+
+        <section id="try-it" class="chapter" aria-labelledby="try-it-title">
+          <h2 id="try-it-title" tabindex="-1">Try it: draw your own digit</h2>
+          <div class="v-shared">
+            <p>
+              Now it is your turn: draw a digit and watch the network read it. Your drawing never
+              leaves your device.
+            </p>
+            <p>
+              Before the network sees your drawing, it is prepared exactly like the digits it
+              learned from: cut down to the inked area, scaled to fit into a 20 × 20 box, placed in
+              the middle of a 28 × 28 grid, and turned into brightness values from 0 to 1. Then a
+              <button type="button" class="term" popovertarget="g-forward-pass">
+                forward pass
+              </button>
+              gives the network's
+              <button type="button" class="term" popovertarget="g-prediction">prediction</button>
+              and the
+              <button type="button" class="term" popovertarget="g-probability">probability</button>
+              of every digit.
+            </p>
+            <p>
+              This preparation matters because the network has only ever seen digits in this form:
+              the same size and in the middle. A digit drawn small in a corner would look like
+              nothing it has learned from, and it would often be misread.
+            </p>
+          </div>
+          <div class="v-advanced">
+            <h3 id="the-preprocessing-step-by-step">The preprocessing, step by step</h3>
+            <ol>
+              <li>You draw on a 280 × 280 canvas with a round brush.</li>
+              <li>The drawing is cropped to the bounding box of the ink.</li>
+              <li>
+                The box is scaled, keeping its aspect ratio, so that its longer side is 20 pixels;
+                each new pixel is the average of the area it covers, which smooths the edges.
+              </li>
+              <li>
+                The center of mass of the ink,
+                <math
+                  ><mo>(</mo><mover accent="true"><mi>r</mi><mo>‾</mo></mover
+                  ><mo>,</mo><mover accent="true"><mi>c</mi><mo>‾</mo></mover
+                  ><mo>)</mo><mo>=</mo
+                  ><mfrac
+                    ><mn>1</mn><mrow><mo>∑</mo><mi>v</mi></mrow></mfrac
+                  ><mo>(</mo><mo>∑</mo
+                  ><msub
+                    ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                  ><mspace width="0.17em"></mspace><mi>r</mi><mo>,</mo><mo>∑</mo
+                  ><msub
+                    ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                  ><mspace width="0.17em"></mspace><mi>c</mi><mo>)</mo></math
+                >, is computed, and the 20-pixel image is placed on a 28 × 28 grid so that this
+                point lands at the center of the grid.
+              </li>
+              <li>
+                Brightness values are scaled to
+                <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math
+                >, with 1 for full ink.
+              </li>
+            </ol>
+            <p>
+              This mirrors how the MNIST digits themselves were prepared from the original NIST
+              scans. A drawing that skipped these steps (off center, too small, too thin) would lie
+              outside the distribution the network was trained on.
+            </p>
+          </div>
+          <div class="tool" data-tool="draw"></div>
+          <div class="v-shared">
+            <p>
+              The network always answers with one of the ten digits, even for a scribble or an empty
+              box: it has no way to say “this is not a digit”. When no digit gets a high
+              probability, that is the network being unsure.
+            </p>
+            <p>
+              If the network misreads your digit, compare your handwriting with the digits in the
+              collection. They were written with pens on paper forms by American high-school
+              students and employees of the US Census Bureau, and the network has only ever learned
+              from such digits.
+            </p>
+          </div>
+        </section>
+
+        <section id="next-steps" class="chapter" aria-labelledby="next-steps-title">
+          <h2 id="next-steps-title" tabindex="-1">Where to go next</h2>
+          <div class="v-shared">
+            <h3 id="what-you-have-learned">What you have learned</h3>
+            <ul>
+              <li>
+                An image is a list of numbers, and a network is a calculation with many adjustable
+                numbers: the weights and biases.
+              </li>
+              <li>
+                A neuron multiplies its inputs by weights, adds a bias and squashes the result.
+              </li>
+              <li>The forward pass turns an image into a probability for each digit.</li>
+              <li>The error measures how little probability went to the correct digit.</li>
+              <li>
+                Backpropagation passes the blame backwards to find the slope of every parameter.
+              </li>
+              <li>
+                Gradient descent moves every parameter a small step downhill. Repeated over many
+                batches and epochs, this is how the network learns.
+              </li>
+              <li>The test set shows whether it learned general patterns or just memorized.</li>
+            </ul>
+            <h3 id="beyond-this-tutorial">Beyond this tutorial</h3>
+            <p>
+              The network in this tutorial is a small, classic design. Modern networks build on
+              exactly the same ideas, with a few improvements:
+            </p>
+            <ul>
+              <li>
+                <strong
+                  ><button type="button" class="term" popovertarget="g-convolutional-network">
+                    Convolutional networks
+                  </button></strong
+                >
+                are made for images. Their neurons look at small patches and reuse the same weights
+                all over the image, so a stroke is recognized wherever it appears. They read these
+                digits with more than 99% accuracy.
+              </li>
+              <li>
+                <strong
+                  ><button type="button" class="term" popovertarget="g-relu">ReLU</button></strong
+                >
+                is a simpler
+                <button type="button" class="term" popovertarget="g-activation-function">
+                  activation function
+                </button>
+                than the
+                <button type="button" class="term" popovertarget="g-sigmoid">sigmoid</button>:
+                negative numbers become 0, positive numbers stay as they are. It lets networks with
+                many layers learn much faster.
+              </li>
+              <li>
+                <strong
+                  ><button type="button" class="term" popovertarget="g-momentum">
+                    Momentum
+                  </button></strong
+                >
+                and
+                <strong
+                  ><button type="button" class="term" popovertarget="g-adam">Adam</button></strong
+                >
+                are improved versions of
+                <button type="button" class="term" popovertarget="g-gradient-descent">
+                  gradient descent</button
+                >. They remember past steps and adapt the step size, so training needs fewer steps.
+              </li>
+              <li>
+                <strong>Deep networks</strong> stack many hidden layers. Each layer builds on the
+                patterns found by the one before: strokes, then shapes, then whole objects. This is
+                where the name “deep learning” comes from.
+              </li>
+            </ul>
+            <h3 id="further-reading">Further reading</h3>
+            <ul>
+              <li>
+                Michael Nielsen,
+                <a href="http://neuralnetworksanddeeplearning.com/"
+                  >Neural Networks and Deep Learning</a
+                >: a free online book that builds a digit-reading network from scratch, with the
+                mathematics explained.
+              </li>
+              <li>
+                3Blue1Brown,
+                <a href="https://www.3blue1brown.com/topics/neural-networks">Neural networks</a>: a
+                beautifully animated video series about the same ideas.
+              </li>
+            </ul>
+          </div>
+          <div class="v-advanced">
+            <h3 id="why-these-alternatives-work">Why these alternatives work</h3>
+            <ul>
+              <li>
+                <strong>ReLU</strong>,
+                <math
+                  ><mi>ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo
+                  ><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo></math
+                >, has derivative 1 for <math><mi>z</mi><mo>&gt;</mo><mn>0</mn></math
+                >. The sigmoid's derivative is at most
+                <math
+                  ><mfrac><mn>1</mn><mn>4</mn></mfrac></math
+                >, and backpropagation multiplies by it once per layer, so in a deep stack of
+                sigmoid layers the error signal usually shrinks quickly towards the input: the
+                vanishing-gradient problem. ReLU avoids this for every neuron that is active.
+              </li>
+              <li>
+                <strong>Mean squared error</strong>,
+                <math
+                  ><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac
+                  ><mo>‖</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo>‖</mo><mn>2</mn></msup></math
+                >, is the natural loss for predicting numbers. For classification it learns more
+                slowly than cross-entropy, because its gradient with respect to the scores contains
+                the slope of the output function, which vanishes when the network is confidently
+                wrong.
+              </li>
+              <li>
+                <strong>Momentum</strong> keeps a running velocity,
+                <math><mi>v</mi><mo>←</mo><mi>μ</mi><mi>v</mi><mo>−</mo><mi>η</mi><mi>g</mi></math>
+                and <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>v</mi></math
+                >, typically with <math><mi>μ</mi><mo>=</mo><mn>0.9</mn></math
+                >. Gradient components that point the same way every step add up; components that
+                flip sign cancel. This damps the zigzag that a large learning rate causes.
+              </li>
+              <li>
+                <strong>Adam</strong> keeps running averages of <math><mi>g</mi></math> and of
+                <math><mi>g</mi><mo>⊙</mo><mi>g</mi></math
+                >, and divides the first by the square root of the second. Every parameter gets its
+                own step size, which makes the choice of learning rate less critical.
+              </li>
+              <li>
+                <strong>Convolutional networks</strong> replace the fully connected
+                <math
+                  ><msup
+                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ></math
+                >
+                by small filters, for example 5 × 5 pixels, that slide over the image. Sharing the
+                same weights at every position needs far fewer parameters and builds in the fact
+                that a stroke means the same thing anywhere in the image.
+              </li>
+              <li>
+                <strong>Regularization</strong>, for example weight decay (adding
+                <math
+                  ><mfrac><mi>λ</mi><mn>2</mn></mfrac
+                  ><mo>‖</mo><mi>θ</mi><msup><mo>‖</mo><mn>2</mn></msup></math
+                >
+                to the loss) or dropout (switching off random neurons during training), reduces
+                overfitting.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="glossary" class="glossary-page" aria-labelledby="glossary-title">
+          <h2 id="glossary-title" tabindex="-1">Glossary</h2>
+          <p>Every technical term used in the tutorial, in alphabetical order.</p>
+          <div class="glossary-list" data-glossary-list></div>
+        </section>
+
+        <nav
+          class="pager"
+          aria-label="Previous and next chapter"
+          data-testid="chapter-pager"
+          hidden
+        >
+          <a class="pager__link pager__link--previous" data-testid="chapter-prev" href="#/">
+            <span class="pager__direction">Previous</span>
+            <span class="pager__title" data-title></span>
+          </a>
+          <div class="pager__progress">
+            <p data-testid="chapter-progress" aria-live="polite"></p>
+            <progress max="13" value="0" aria-hidden="true"></progress>
+          </div>
+          <a class="pager__link pager__link--next" data-testid="chapter-next" href="#/">
+            <span class="pager__direction">Next</span>
+            <span class="pager__title" data-title></span>
+          </a>
+        </nav>
+      </main>
+    </div>
+
+    <!-- Glossary definitions. Term buttons in the text open them on top of the page; the
+         glossary page (#/glossary) lists them in alphabetical order (glossary.js). -->
+    <div class="glossary-definitions">
+      <div id="g-accuracy" class="glossary-entry" popover>
+        <dfn>Accuracy</dfn>
+        <p class="v-shared">
+          The share of examples the network gets right. An accuracy of 95% means 95 out of every 100
+          digits are read correctly.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><mtext>accuracy</mtext><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+            ><msub><mo>∑</mo><mi>m</mi></msub
+            ><mo>[</mo
+            ><msup
+              ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+              ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ><mo>]</mo></math
+          >: the fraction of examples whose predicted class
+          <math
+            ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+            ><mo>=</mo><msub><mi>argmax</mi><mi>k</mi></msub
+            ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub></math
+          >
+          equals the label <math><mi>t</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-accuracy"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-activation" class="glossary-entry" popover>
+        <dfn>Activation</dfn>
+        <p class="v-shared">
+          The output of a neuron: how strongly it fires. With the sigmoid it is always a number
+          between 0 and 1.
+        </p>
+        <p class="v-advanced">
+          The output <math><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math> of a
+          neuron. The hidden activations form the vector
+          <math
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo><mo>∈</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn
+            ><msup><mo>)</mo><mi>H</mi></msup></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-activation"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-activation-function" class="glossary-entry" popover>
+        <dfn>Activation function</dfn>
+        <p class="v-shared">
+          The function a neuron applies to its weighted sum to get its output. In this tutorial it
+          is the sigmoid, which squashes any number into the range from 0 to 1.
+        </p>
+        <p class="v-advanced">
+          The nonlinear function applied to each weighted sum, here the sigmoid
+          <math><mi>σ</mi></math
+          >. Without it, two layers would collapse into one linear map.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-activation-function"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-adam" class="glossary-entry" popover>
+        <dfn>Adam</dfn>
+        <p class="v-shared">
+          A popular improvement of gradient descent. It keeps track of each parameter's recent
+          slopes and gives every parameter its own, automatically adjusted step size.
+        </p>
+        <p class="v-advanced">
+          An optimizer that keeps running averages <math><mi>m</mi></math> of
+          <math><mi>g</mi></math> and <math><mi>v</mi></math> of
+          <math><mi>g</mi><mo>⊙</mo><mi>g</mi></math> and updates
+          <math
+            ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
+            ><mover accent="true"><mi>m</mi><mo>^</mo></mover
+            ><mo>/</mo><mo>(</mo
+            ><msqrt
+              ><mover accent="true"><mi>v</mi><mo>^</mo></mover></msqrt
+            ><mo>+</mo><mi>ϵ</mi><mo>)</mo></math
+          >, where
+          <math
+            ><mover accent="true"><mi>m</mi><mo>^</mo></mover></math
+          >
+          and
+          <math
+            ><mover accent="true"><mi>v</mi><mo>^</mo></mover></math
+          >
+          are the averages corrected for their start at 0.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-adam"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-backpropagation" class="glossary-entry" popover>
+        <dfn>Backpropagation</dfn>
+        <p class="v-shared">
+          The method that finds the slope of every weight and bias in one go, by passing the blame
+          for the error backwards from the output layer to the earlier layers.
+        </p>
+        <p class="v-advanced">
+          Computing
+          <math
+            ><msub><mo>∇</mo><mi>θ</mi></msub
+            ><mi>L</mi></math
+          >
+          with the chain rule, from the output back:
+          <math
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
+          >
+          and
+          <math
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mo>(</mo><mo>(</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><msup><mo>)</mo><mi>⊤</mi></msup
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo><mo>⊙</mo><msup><mi>σ</mi><mo>′</mo></msup
+            ><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >
+          with
+          <math
+            ><msup><mi>σ</mi><mo>′</mo></msup
+            ><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo><mo>=</mo
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >, then
+          <math
+            ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ><mo>(</mo
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><msup><mo>)</mo><mi>⊤</mi></msup></math
+          >
+          and
+          <math
+            ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ></math
+          >, with
+          <math
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>x</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-backpropagation"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-batch" class="glossary-entry" popover>
+        <dfn>Batch</dfn>
+        <p class="v-shared">
+          A small group of training examples, for example 32, that are processed together. Their
+          slopes are averaged and the parameters are updated once per batch.
+        </p>
+        <p class="v-advanced">
+          A set <math><mi>ℬ</mi></math> of <math><mi>B</mi></math> training examples whose gradients
+          are averaged,
+          <math
+            ><mi>g</mi><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac
+            ><msub
+              ><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mi>ℬ</mi></mrow></msub
+            ><msub><mo>∇</mo><mi>θ</mi></msub
+            ><msup
+              ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ></math
+          >, for one update.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-batch"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-bias" class="glossary-entry" popover>
+        <dfn>Bias</dfn>
+        <p class="v-shared">
+          A number that a neuron adds to its weighted sum, whatever the inputs are. It sets how
+          easily the neuron fires: a high bias makes it fire easily, a low (negative) bias makes it
+          hard to fire.
+        </p>
+        <p class="v-advanced">
+          The constant term <math><mi>b</mi></math> in
+          <math><mi>z</mi><mo>=</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi></math
+          >. Changing it moves the boundary
+          <math><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></math> along
+          <math><mi>w</mi></math> without turning it.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-bias"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-chain-rule" class="glossary-entry" popover>
+        <dfn>Chain rule</dfn>
+        <p class="v-shared">
+          A rule for chains of calculations: if A affects B and B affects C, then the effect of A on
+          C is the effect of A on B times the effect of B on C. Backpropagation applies it again and
+          again.
+        </p>
+        <p class="v-advanced">
+          Derivatives of composed functions multiply: if <math><mi>L</mi></math> depends on
+          <math><mi>u</mi></math> and <math><mi>u</mi></math> on <math><mi>v</mi></math
+          >, then
+          <math
+            ><mfrac
+              ><mrow><mi>∂</mi><mi>L</mi></mrow
+              ><mrow><mi>∂</mi><mi>v</mi></mrow></mfrac
+            ><mo>=</mo
+            ><mfrac
+              ><mrow><mi>∂</mi><mi>L</mi></mrow
+              ><mrow><mi>∂</mi><mi>u</mi></mrow></mfrac
+            ><mfrac
+              ><mrow><mi>∂</mi><mi>u</mi></mrow
+              ><mrow><mi>∂</mi><mi>v</mi></mrow></mfrac
+            ></math
+          >. If <math><mi>v</mi></math> affects <math><mi>L</mi></math> along several paths, the
+          contributions are added.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-chain-rule"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-convolutional-network" class="glossary-entry" popover>
+        <dfn>Convolutional network</dfn>
+        <p class="v-shared">
+          A kind of network made for images. Its neurons look at small patches of the image and
+          reuse the same weights everywhere, so a pattern is recognized wherever it appears.
+        </p>
+        <p class="v-advanced">
+          A network whose layers compute
+          <math
+            ><msub
+              ><mi>z</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+            ><mo>=</mo
+            ><msub
+              ><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub
+            ><msub
+              ><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub
+            ><mspace width="0.17em"></mspace
+            ><msub
+              ><mi>x</mi
+              ><mrow
+                ><mi>r</mi><mo>+</mo><mi>i</mi><mo>,</mo><mspace width="0.17em"></mspace><mi>c</mi
+                ><mo>+</mo><mi>j</mi></mrow
+              ></msub
+            ><mo>+</mo><mi>b</mi></math
+          >
+          with a small kernel <math><mi>w</mi></math> that is shared by all positions
+          <math><mo>(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo>)</mo></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-convolutional-network"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-cross-entropy" class="glossary-entry" popover>
+        <dfn>Cross-entropy</dfn>
+        <p class="v-shared">
+          The error measure used in this tutorial. It only looks at the probability the network gave
+          the correct answer: a probability of 1 gives an error of 0, and the closer the probability
+          gets to 0, the faster the error grows.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><mi>L</mi><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mi>k</mi></msub
+            ><msub><mi>y</mi><mi>k</mi></msub
+            ><mi>log</mi><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub
+            ><mo>=</mo><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace
+            ><msub><mi>p</mi><mi>t</mi></msub></math
+          >
+          for a one-hot target <math><mi>y</mi></math
+          >. Together with softmax,
+          <math
+            ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-cross-entropy"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-epoch" class="glossary-entry" popover>
+        <dfn>Epoch</dfn>
+        <p class="v-shared">
+          One complete pass through all the training examples. Training usually takes several
+          epochs.
+        </p>
+        <p class="v-advanced">
+          One pass over all <math><mi>M</mi></math> training examples in a new random order:
+          <math><mo>⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></math> updates with batch size
+          <math><mi>B</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-epoch"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-error-signal" class="glossary-entry" popover>
+        <dfn>Error signal (blame)</dfn>
+        <p class="v-shared">
+          How much a neuron is to blame for the error, and in which direction its weighted sum
+          should have changed. For an output neuron it is its probability minus the target: 1 for
+          the correct digit, 0 for the others.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+            ></math
+          >, the gradient of the loss with respect to a layer's weighted sums. In the output layer,
+          <math
+            ><msup
+              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-error-signal"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-example" class="glossary-entry" popover>
+        <dfn>Example</dfn>
+        <p class="v-shared">
+          One image together with its label. The network learns from training examples and is
+          checked on test examples.
+        </p>
+        <p class="v-advanced">
+          A pair <math><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo></math> of an input vector
+          <math
+            ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+            ><msup><mo>]</mo><mn>784</mn></msup></math
+          >
+          and its class label <math><mi>t</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-example"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-forward-pass" class="glossary-entry" popover>
+        <dfn>Forward pass</dfn>
+        <p class="v-shared">
+          Running an input through the network, layer by layer from the input to the output, to get
+          the network's answer.
+        </p>
+        <p class="v-advanced">
+          Computing
+          <math
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mi>x</mi><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ></math
+          >,
+          <math
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >,
+          <math
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ></math
+          >
+          and
+          <math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >, in this order.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-forward-pass"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-generalization" class="glossary-entry" popover>
+        <dfn>Generalization</dfn>
+        <p class="v-shared">
+          Doing well on new examples that were not used for training. It is the real goal of
+          training.
+        </p>
+        <p class="v-advanced">
+          Performance on new examples from the same source as the training data, estimated by the
+          test accuracy. The generalization gap is the training accuracy minus the test accuracy.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-generalization"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-gradient" class="glossary-entry" popover>
+        <dfn>Gradient</dfn>
+        <p class="v-shared">
+          The slopes of all the parameters together. Each one says how the error would change if
+          that parameter grew a little, so together they point the way uphill; gradient descent goes
+          the opposite way.
+        </p>
+        <p class="v-advanced">
+          The vector of partial derivatives
+          <math
+            ><msub><mo>∇</mo><mi>θ</mi></msub
+            ><mi>L</mi><mo>=</mo><mo>(</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msub><mi>θ</mi><mn>1</mn></msub
+            ><mo>,</mo><mo>…</mo><mo>,</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+            ><msub><mi>θ</mi><mi>n</mi></msub
+            ><mo>)</mo></math
+          >. It points in the direction in which <math><mi>L</mi></math> grows fastest.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-gradient"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-gradient-descent" class="glossary-entry" popover>
+        <dfn>Gradient descent</dfn>
+        <p class="v-shared">
+          The learning method used here: again and again, move every parameter a small step against
+          its slope (downhill), so that the error gets smaller step by step.
+        </p>
+        <p class="v-advanced">
+          The iteration
+          <math
+            ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
+            ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+            ><mo>(</mo><mi>θ</mi><mo>)</mo></math
+          >, with learning rate <math><mi>η</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-gradient-descent"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-hidden-layer" class="glossary-entry" popover>
+        <dfn>Hidden layer</dfn>
+        <p class="v-shared">
+          A layer between the input and the output. Its values are not part of the answer and are
+          never shown to the outside, hence “hidden”. Its neurons learn to detect useful patterns,
+          such as strokes in certain places.
+        </p>
+        <p class="v-advanced">
+          The layer computing
+          <math
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi><mo>(</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mi>x</mi><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >
+          with
+          <math
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>∈</mo
+            ><msup
+              ><mi>ℝ</mi><mrow><mi>H</mi><mo>×</mo><mi>N</mi></mrow></msup
+            ></math
+          >; here <math><mi>H</mi><mo>=</mo><mn>32</mn></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-hidden-layer"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-initialization" class="glossary-entry" popover>
+        <dfn>Initialization</dfn>
+        <p class="v-shared">
+          Choosing the starting values of the parameters before training. Here the weights start as
+          small random numbers and the biases as 0. If all weights started out equal, all neurons
+          would learn the same thing.
+        </p>
+        <p class="v-advanced">
+          Weights are drawn uniformly from
+          <math><mo>[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi><mo>]</mo></math> with
+          <math
+            ><mi>ℓ</mi><mo>=</mo
+            ><msqrt
+              ><mrow
+                ><mn>6</mn><mo>/</mo><mo>(</mo><msub><mi>n</mi><mtext>in</mtext></msub
+                ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
+                ><mo>)</mo></mrow
+              ></msqrt
+            ></math
+          >
+          (Xavier or Glorot initialization); biases start at 0.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-initialization"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-input-layer" class="glossary-entry" popover>
+        <dfn>Input layer</dfn>
+        <p class="v-shared">
+          The numbers that go into the network: here, the 784 brightness values of an image. It does
+          no calculation itself.
+        </p>
+        <p class="v-advanced">
+          The input vector
+          <math
+            ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+            ><msup><mo>]</mo><mi>N</mi></msup></math
+          >
+          with <math><mi>N</mi><mo>=</mo><mn>784</mn></math
+          >. It has no parameters.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-input-layer"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-label" class="glossary-entry" popover>
+        <dfn>Label</dfn>
+        <p class="v-shared">
+          The correct answer that comes with a training or test image, for example “this is a 7”.
+          The labels were written down by people.
+        </p>
+        <p class="v-advanced">
+          The correct class
+          <math
+            ><mi>t</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>9</mn
+            ><mo>}</mo></math
+          >, used as the one-hot vector <math><mi>y</mi></math> with
+          <math
+            ><msub><mi>y</mi><mi>t</mi></msub
+            ><mo>=</mo><mn>1</mn></math
+          >
+          and all other entries 0.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-label"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-layer" class="glossary-entry" popover>
+        <dfn>Layer</dfn>
+        <p class="v-shared">
+          A group of neurons that all receive the same inputs and work side by side. The outputs of
+          one layer are the inputs of the next.
+        </p>
+        <p class="v-advanced">
+          A map
+          <math
+            ><msup><mi>a</mi><mtext>out</mtext></msup
+            ><mo>=</mo><mi>f</mi><mo>(</mo><mi>W</mi><msup><mi>a</mi><mtext>in</mtext></msup
+            ><mo>+</mo><mi>b</mi><mo>)</mo></math
+          >
+          with a weight matrix <math><mi>W</mi></math
+          >, a bias vector <math><mi>b</mi></math> and an activation function <math><mi>f</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-layer"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-learning-rate" class="glossary-entry" popover>
+        <dfn>Learning rate</dfn>
+        <p class="v-shared">
+          The size of the steps in gradient descent: each parameter moves by the learning rate times
+          its slope. Too small and learning is slow; too large and the steps overshoot the bottom of
+          the valley.
+        </p>
+        <p class="v-advanced">
+          The step size <math><mi>η</mi><mo>&gt;</mo><mn>0</mn></math> in
+          <math
+            ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
+            ><mover accent="true"><mi>L</mi><mo>‾</mo></mover></math
+          >. Near a minimum with curvature <math><mi>c</mi></math
+          >, the descent settles only if
+          <math><mi>η</mi><mo>&lt;</mo><mn>2</mn><mo>/</mo><mi>c</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-learning-rate"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-loss" class="glossary-entry" popover>
+        <dfn>Loss (error)</dfn>
+        <p class="v-shared">
+          A single number that says how wrong the network was: 0 means perfect, and bigger means
+          worse. Learning means making the average loss smaller. It is also called the error or the
+          cost.
+        </p>
+        <p class="v-advanced">
+          A function <math><mi>L</mi><mo>≥</mo><mn>0</mn></math> that measures the error of one
+          prediction; training minimizes the average
+          <math
+            ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+            ><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+            ><msub><mo>∑</mo><mi>m</mi></msub
+            ><msup
+              ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ></math
+          >. Here <math><mi>L</mi></math> is the cross-entropy.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-loss"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-mnist" class="glossary-entry" popover>
+        <dfn>MNIST</dfn>
+        <p class="v-shared">
+          A famous collection of 70,000 handwritten digits, each a 28 × 28 pixel image with its
+          correct answer. It was put together in 1998 from digits written by American high-school
+          students and US Census Bureau employees, and it is still the classic first exercise for
+          neural networks.
+        </p>
+        <p class="v-advanced">
+          A dataset of 70,000 handwritten digits, 28 × 28 pixels with 256 gray levels: 60,000 for
+          training and 10,000 for testing, written by different people.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-mnist"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-momentum" class="glossary-entry" popover>
+        <dfn>Momentum</dfn>
+        <p class="v-shared">
+          A variation of gradient descent in which every step keeps part of the previous step's
+          movement, like a heavy ball rolling downhill. It speeds up learning and smooths out
+          zigzags.
+        </p>
+        <p class="v-advanced">
+          Gradient descent with a velocity:
+          <math><mi>v</mi><mo>←</mo><mi>μ</mi><mi>v</mi><mo>−</mo><mi>η</mi><mi>g</mi></math> and
+          <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>v</mi></math
+          >, with <math><mn>0</mn><mo>≤</mo><mi>μ</mi><mo>&lt;</mo><mn>1</mn></math
+          >, typically 0.9.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-momentum"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-neural-network" class="glossary-entry" popover>
+        <dfn>Neural network</dfn>
+        <p class="v-shared">
+          A calculation made of many small, simple units, the neurons, connected in layers. Its
+          behavior is set by thousands of numbers (weights and biases) that it learns from examples
+          instead of being programmed by hand.
+        </p>
+        <p class="v-advanced">
+          A function
+          <math
+            ><msub><mi>f</mi><mi>θ</mi></msub></math
+          >
+          built from layers; here
+          <math
+            ><msub><mi>f</mi><mi>θ</mi></msub
+            ><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>softmax</mi><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >
+          with
+          <math
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ></math
+          >
+          and
+          <math
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi><mo>(</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mi>x</mi><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-neural-network"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-neuron" class="glossary-entry" popover>
+        <dfn>Neuron</dfn>
+        <p class="v-shared">
+          The basic unit of a neural network. It multiplies each of its inputs by a weight, adds the
+          results and a bias, and squashes the total into a number between 0 and 1. The idea was
+          loosely inspired by nerve cells in the brain.
+        </p>
+        <p class="v-advanced">
+          A unit that computes
+          <math
+            ><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo
+            ><mi>b</mi><mo>)</mo></math
+          >
+          from its inputs <math><mi>x</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-neuron"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-output-layer" class="glossary-entry" popover>
+        <dfn>Output layer</dfn>
+        <p class="v-shared">
+          The last layer of the network, with one neuron per possible answer: here 10 neurons for
+          the digits 0 to 9. Its values are turned into the probability of each digit.
+        </p>
+        <p class="v-advanced">
+          The layer computing
+          <math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><msup
+              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ><mo>+</mo
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >
+          with
+          <math
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>∈</mo
+            ><msup
+              ><mi>ℝ</mi><mrow><mi>K</mi><mo>×</mo><mi>H</mi></mrow></msup
+            ></math
+          >: one output per class.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-output-layer"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-overfitting" class="glossary-entry" popover>
+        <dfn>Overfitting</dfn>
+        <p class="v-shared">
+          When a network learns its training examples by heart, quirks and all, instead of the
+          general patterns. It then does very well on the training set but worse on new digits.
+        </p>
+        <p class="v-advanced">
+          Fitting the training examples at the expense of new ones: the training loss keeps falling
+          while the test loss rises.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-overfitting"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-parameter" class="glossary-entry" popover>
+        <dfn>Parameter</dfn>
+        <p class="v-shared">
+          Any number the network learns: all the weights and biases together. The network in this
+          tutorial has 25,450 of them; the miniature network has 63.
+        </p>
+        <p class="v-advanced">
+          Any number that training adjusts: the entries of
+          <math
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ></math
+          >,
+          <math
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+            ></math
+          >,
+          <math
+            ><msup
+              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ></math
+          >
+          and
+          <math
+            ><msup
+              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ></math
+          >, collected in the vector <math><mi>θ</mi></math
+          >;
+          <math
+            ><mi>H</mi><mo>(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>K</mi
+            ><mo>(</mo><mi>H</mi><mo>+</mo><mn>1</mn><mo>)</mo></math
+          >
+          numbers, 25,450 here.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-parameter"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-pixel" class="glossary-entry" popover>
+        <dfn>Pixel</dfn>
+        <p class="v-shared">
+          One tiny square of a digital image. In this tutorial each pixel has a single brightness
+          value: 0 means white paper and 1 means black ink.
+        </p>
+        <p class="v-advanced">
+          One cell of the image grid, stored as a byte
+          <math
+            ><mi>v</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
+            ><mo>}</mo></math
+          >
+          that becomes the input
+          <math
+            ><msub><mi>x</mi><mi>i</mi></msub
+            ><mo>=</mo><mi>v</mi><mo>/</mo><mn>255</mn></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-pixel"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-prediction" class="glossary-entry" popover>
+        <dfn>Prediction</dfn>
+        <p class="v-shared">The network's answer: the digit with the highest probability.</p>
+        <p class="v-advanced">
+          The class with the highest probability,
+          <math
+            ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+            ><mo>=</mo><msub><mi>argmax</mi><mi>k</mi></msub
+            ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-prediction"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-probability" class="glossary-entry" popover>
+        <dfn>Probability</dfn>
+        <p class="v-shared">
+          A number from 0 to 1 that says how likely something is: 0 means “certainly not”, 1 means
+          “certainly”, 0.5 means “as likely as not”. It can also be written as a percentage: 0.5 is
+          50%.
+        </p>
+        <p class="v-advanced">
+          The outputs
+          <math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
+            ><msup
+              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >
+          satisfy
+          <math
+            ><msub><mi>p</mi><mi>k</mi></msub
+            ><mo>&gt;</mo><mn>0</mn></math
+          >
+          and
+          <math
+            ><msub><mo>∑</mo><mi>k</mi></msub
+            ><msub><mi>p</mi><mi>k</mi></msub
+            ><mo>=</mo><mn>1</mn></math
+          >;
+          <math
+            ><msub><mi>p</mi><mi>k</mi></msub></math
+          >
+          is the network's estimate of the probability that the input shows class
+          <math><mi>k</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-probability"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-random-seed" class="glossary-entry" popover>
+        <dfn>Random seed</dfn>
+        <p class="v-shared">
+          A starting number for a random number generator. The same seed always produces the same
+          “random” numbers, so a training run can be repeated exactly.
+        </p>
+        <p class="v-advanced">
+          The starting state of the pseudo-random number generator (here mulberry32). The same seed
+          gives the same sequence, so initial weights and shuffled orders can be reproduced.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-random-seed"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-relu" class="glossary-entry" popover>
+        <dfn>ReLU</dfn>
+        <p class="v-shared">
+          A popular activation function: it keeps positive numbers as they are and turns negative
+          numbers into 0. Networks with many layers learn faster with it than with the sigmoid.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><mi>ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn
+            ><mo>,</mo><mi>z</mi><mo>)</mo></math
+          >, with derivative 1 for <math><mi>z</mi><mo>&gt;</mo><mn>0</mn></math> and 0 for
+          <math><mi>z</mi><mo>&lt;</mo><mn>0</mn></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-relu"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-shuffling" class="glossary-entry" popover>
+        <dfn>Shuffling</dfn>
+        <p class="v-shared">
+          Mixing the training examples into a new random order before each epoch, so the batches are
+          different every time and the order cannot teach the network anything misleading.
+        </p>
+        <p class="v-advanced">
+          Putting the training examples in a new random order (a Fisher–Yates shuffle) at the start
+          of every epoch, so the batches differ from epoch to epoch.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-shuffling"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-sigmoid" class="glossary-entry" popover>
+        <dfn>Sigmoid</dfn>
+        <p class="v-shared">
+          An S-shaped squashing curve. Large negative numbers become almost 0, large positive
+          numbers become almost 1, and 0 becomes exactly 0.5.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mo>(</mo
+            ><mn>1</mn><mo>+</mo
+            ><msup
+              ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+            ><mo>)</mo></math
+          >, with
+          <math
+            ><msup><mi>σ</mi><mo>′</mo></msup
+            ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo
+            ><mo>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo
+            ><mo>≤</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-sigmoid"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-slope" class="glossary-entry" popover>
+        <dfn>Slope</dfn>
+        <p class="v-shared">
+          How steep a hill is and which way it goes down. For a parameter: how much the error
+          changes when that parameter grows a tiny bit, and in which direction.
+        </p>
+        <p class="v-advanced">
+          The partial derivative
+          <math
+            ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub></math
+          >: how fast the loss changes per unit change of one parameter while the others stay fixed.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-slope"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-softmax" class="glossary-entry" popover>
+        <dfn>Softmax</dfn>
+        <p class="v-shared">
+          The last step of the forward pass. It turns the output layer's scores into probabilities
+          that are all positive and add up to 1; a higher score always gets a higher probability.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><mi>softmax</mi><mo>(</mo><mi>z</mi><msub><mo>)</mo><mi>k</mi></msub
+            ><mo>=</mo
+            ><msup
+              ><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup
+            ><mo>/</mo><msub><mo>∑</mo><mi>m</mi></msub
+            ><msup
+              ><mi>e</mi><msub><mi>z</mi><mi>m</mi></msub></msup
+            ></math
+          >. Adding the same number to every
+          <math
+            ><msub><mi>z</mi><mi>k</mi></msub></math
+          >
+          does not change it.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-softmax"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-test-set" class="glossary-entry" popover>
+        <dfn>Test set</dfn>
+        <p class="v-shared">
+          Examples the network never sees during training, kept aside to check how well it reads new
+          digits. This tutorial loads 2,000 test digits, 200 of each.
+        </p>
+        <p class="v-advanced">
+          Examples kept out of training (here 2,000 from the MNIST test set) and used only to
+          estimate generalization.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-test-set"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-training" class="glossary-entry" popover>
+        <dfn>Training</dfn>
+        <p class="v-shared">
+          Showing the network many examples and updating its parameters after each batch, so that it
+          makes fewer and fewer mistakes.
+        </p>
+        <p class="v-advanced">
+          Minimizing the average loss
+          <math
+            ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+            ><mo>(</mo><mi>θ</mi><mo>)</mo></math
+          >
+          over the training set, here with mini-batch stochastic gradient descent.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-training"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-training-set" class="glossary-entry" popover>
+        <dfn>Training set</dfn>
+        <p class="v-shared">
+          The examples the network learns from. This tutorial loads 10,000 training digits, 1,000 of
+          each.
+        </p>
+        <p class="v-advanced">
+          The examples
+          <math
+            ><mo>(</mo
+            ><msup
+              ><mi>x</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ><mo>,</mo
+            ><msup
+              ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+            ><mo>)</mo></math
+          >, <math><mi>m</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi></math
+          >, used to compute the gradients; here 10,000 of them.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-training-set"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-weight" class="glossary-entry" popover>
+        <dfn>Weight</dfn>
+        <p class="v-shared">
+          A number that says how much one input counts for a neuron. A large positive weight means
+          “this input pushes the neuron to fire”, a negative weight means “this input holds it
+          back”, and a weight near 0 means the input hardly matters. Learning means adjusting the
+          weights.
+        </p>
+        <p class="v-advanced">
+          An entry
+          <math
+            ><msub
+              ><mi>W</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub
+            ></math
+          >
+          of a weight matrix: the factor applied to input <math><mi>i</mi></math> in the weighted
+          sum of neuron <math><mi>j</mi></math
+          >.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-weight"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-weight-update" class="glossary-entry" popover>
+        <dfn>Weight update</dfn>
+        <p class="v-shared">
+          The last part of a learning step: every weight and bias moves a small step against its
+          slope, following new value = old value − learning rate × slope.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><msub><mi>θ</mi><mi>i</mi></msub
+            ><mo>←</mo><msub><mi>θ</mi><mi>i</mi></msub
+            ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace><mi>∂</mi
+            ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+            ><mo>/</mo><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub></math
+          >, applied to every parameter at once after each batch.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-weight-update"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+      <div id="g-weighted-sum" class="glossary-entry" popover>
+        <dfn>Weighted sum</dfn>
+        <p class="v-shared">
+          Each input multiplied by its weight, all added up, plus the bias. It is the first half of
+          a neuron's calculation.
+        </p>
+        <p class="v-advanced">
+          <math
+            ><msub><mi>z</mi><mi>j</mi></msub
+            ><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub
+            ><msub
+              ><mi>W</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub
+            ><msub><mi>x</mi><mi>i</mi></msub
+            ><mo>+</mo><msub><mi>b</mi><mi>j</mi></msub></math
+          >, or <math><mi>z</mi><mo>=</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi></math> for a
+          whole layer.
+        </p>
+        <button
+          type="button"
+          class="glossary-entry__close"
+          popovertarget="g-weighted-sum"
+          popovertargetaction="hide"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <p>
+          Digit images: the
+          <a href="http://yann.lecun.com/exdb/mnist/">MNIST database of handwritten digits</a>
+          by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, used under the
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> license.
+          <a href="data/LICENSE-DATA.md">Data license and changes</a>.
+        </p>
+        <p>Everything runs in your browser. Nothing you draw or train leaves your device.</p>
+        <p class="offline-status" data-testid="offline-ready" role="status">Loading…</p>
+      </div>
+    </footer>
+  </body>
+</html>

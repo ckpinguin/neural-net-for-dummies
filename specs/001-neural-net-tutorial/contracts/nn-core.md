@@ -98,11 +98,18 @@ export function checkGradient(net, x, targetIndex, { layer /* 1|2 */, kind /* "W
 /** Creates the session state for the given settings. Validates ranges and throws a RangeError on invalid input. */
 export function createSession(settings, dataset) /* : Session */;
 
-/** Runs the next batch (shuffling at the start of each epoch). Returns the snapshot data for that batch. */
-export function stepSession(session) /* : { step, epoch, batchInEpoch, trainLoss, testAccuracy?, state } */;
+/** Checks settings against data-model.md and fills in the defaults. Throws a RangeError on invalid input. */
+export function validateSettings(settings) /* : Settings */;
 
-/** Divergence rule from research R15. A pure function of the loss history. */
-export function detectDivergence(lossHistory, learningRate) /* : null | { reason, suggestion } */;
+/** Runs the next batch (shuffling at the start of each epoch). Returns the snapshot data for that batch. */
+export function stepSession(session) /* : { step, epoch, batchInEpoch, trainLoss, testAccuracy?, state: "ongoing" | "finished" | "diverged" } */;
+
+/**
+ * Divergence rule from research R15. A pure function of the loss history. `batchSize` sets how
+ * many of the latest batches make up the most recent 32 digits: ⌈32 / batchSize⌉ (exported as
+ * `recentBatchCount(batchSize)`).
+ */
+export function detectDivergence(lossHistory, learningRate, batchSize) /* : null | { reason, suggestion } */;
 ```
 
 ## Guarantees (each is checked by a unit test)

@@ -28,13 +28,18 @@ A command sent in a state where it is not allowed gets an `error` event with
 | --- | --- |
 | `ready` | `{}` |
 | `state` | `{ state: "idle" \| "running" \| "paused" \| "finished" \| "diverged" }` |
-| `snapshot` | `{ step, epoch, batchInEpoch, totalSteps, trainLoss, testAccuracy?, hiddenWeightImages?, samplePredictions? }` |
+| `snapshot` | `{ step, epoch, batchInEpoch, totalSteps, trainLoss, testAccuracy?, history, hiddenWeightImages?, samplePredictions? }` |
 | `diverged` | `{ reason: "non-finite-loss" \| "loss-too-high" \| "loss-rising", suggestion: string, step }` |
 | `network` | `{ sizes, W1, b1, W2, b2, classLabels }` (Float64Array buffers, transferred) |
 | `error` | `{ code: "invalid-state" \| "invalid-settings" \| "internal", message }` |
 
 **Snapshot fields**:
 
+- `step`, `epoch`, `batchInEpoch`, `trainLoss` and `testAccuracy` describe the latest step that
+  the snapshot reports.
+- `history`: `[{ step, trainLoss, testAccuracy? }]`, every step since the previous snapshot.
+  Snapshots are throttled, so this is how the page receives every step: together, the snapshots
+  report each step exactly once, whatever the speed and timing.
 - `hiddenWeightImages`: `Float64Array(H·784)`, a copy of `W1`. It is included at most every 200 ms
   and always after a `step`.
 - `samplePredictions`: `[{ testIndex, predictedDigit, correct }]` for 16 fixed test examples.

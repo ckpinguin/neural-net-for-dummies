@@ -1,0 +1,9 @@
+site/data/
+package-lock.json
+playwright-report/
+test-results/
+node_modules/
+mnist-raw/
+.specify/
+.claude/
+specs/

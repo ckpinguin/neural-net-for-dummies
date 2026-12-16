@@ -136,8 +136,11 @@ test-verified correctness (IV) and simplicity (V).
   - **Storage**: weights as little-endian Float32 values, gzip-compressed (about 100 KB), with
     shapes recorded in the manifest.
 - **Rationale**:
-  - SC-004 requires at least 95% on the bundled test set; this setup typically reaches about
-    97%.
+  - SC-004 requires at least 95% on the bundled test set; this setup was expected to reach about
+    97%. Measured with these exact settings (task T103): 95.40%, recorded in
+    `manifest.pretrained.testAccuracy`. Training is seeded, so the result is the same on every
+    run, but the margin is small; across epochs 5–15 the accuracy varied between 94.95% and
+    95.85%.
   - Shift augmentation makes the network more robust to off-centre hand drawings (SC-006).
   - Float32 is accurate enough for inference and halves the file size.
 - **Verification**: A unit test loads the committed weights and checks at least 95% accuracy on
@@ -279,14 +282,33 @@ test-verified correctness (IV) and simplicity (V).
 
 - **Decision**: A training session is marked **diverged** and stops if any of these happens:
   - the loss of a batch is `NaN` or infinite;
-  - the moving average of the loss over the last 20 batches exceeds 3 × ln(10) (about 6.9, three
-    times the loss of random guessing);
-  - the moving average rises for 50 consecutive batches.
+  - the mean loss of the most recent 32 digits exceeds 3 × ln(10) (about 6.9, three times the
+    loss of random guessing). That is the last ⌈32 / batch size⌉ batches: the last batch alone
+    at the default batch size of 32, the last 32 batches with one digit per batch;
+  - the moving average of the loss over the last 20 batches rises for 50 consecutive batches.
 
-  The rule is a pure function and is unit-tested. When it triggers, the explanation names the
-  learning rate as the likely cause if the rate is 2 or higher, and suggests a reset.
-- **Rationale**: This meets FR-021 and keeps broken values out of the charts. The thresholds are
-  generous, so normal noisy training never triggers them.
+  The rule is a pure function (`detectDivergence(lossHistory, learningRate, batchSize)`) and is
+  unit-tested. When it triggers, the explanation names the learning rate as the likely cause if
+  the rate is 2 or higher, and suggests a reset.
+- **Rationale**: This meets FR-021 and keeps broken values out of the charts. A mean loss above
+  3 × ln(10) over 32 digits means the network is confidently wrong about almost all of them,
+  which normal noisy training never produces. Averaging over 32 digits, not a fixed number of
+  batches, makes the check mean the same at every batch size: one badly misread digit cannot
+  trigger it when there is one digit per batch.
+- **Change after implementation (task T104)**: The first version compared the 20-batch moving
+  average with 3 × ln(10). On the real MNIST data, the largest learning rate (10) with the
+  default settings never triggered it: single batches reached a loss of 12, but the 20-batch
+  average peaked at about 3.2 and training then settled at about 80% accuracy, so US4 scenario 3
+  failed. The moving average could not separate that run from normal ones: η = 0.5 with one digit
+  per batch and 128 hidden neurons peaks at 3.8, and η = 0.001 at 2.7. Measured on the bundled
+  data (first epoch, seed 42, every batch size and H ∈ {8, 32, 128}), the 32-digit mean:
+  - triggers within 3 batches at η = 10 with the default settings, for all 12 seeds tried;
+  - never triggers at η ≤ 1 (highest value 6.6) and stays at or below 4.5 at the default η = 0.5;
+  - also triggers at η = 2 with 128 hidden neurons, where whole batches are confidently wrong
+    (losses of 7–9); this counts as unstable training;
+  - does not trigger at η = 10 with few hidden neurons and large batches (for example H = 8 with
+    32 digits per batch, or H = 32 with 128 or more): there the loss stays near the level of
+    random guessing instead of jumping, and the network learns slowly rather than diverging.
 
 ## R16. Testing strategy
 

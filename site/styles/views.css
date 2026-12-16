@@ -1,0 +1,20 @@
+/*
+ * The beginner and advanced views (contracts/ui-contract.md "The view switch").
+ *
+ * Every content block is marked with one of three classes:
+ *   .v-shared    shown in both views
+ *   .v-beginner  shown only in the beginner view
+ *   .v-advanced  shown only in the advanced view
+ *
+ * The current view is stored on the root element as data-view="beginner|advanced". Switching
+ * only changes that attribute, so the switch is instant and no tool loses its state (FR-008).
+ * `!important` lets these rules win over any component's own display value.
+ */
+
+html:not([data-view="advanced"]) .v-advanced {
+  display: none !important;
+}
+
+html[data-view="advanced"] .v-beginner {
+  display: none !important;
+}

@@ -1,0 +1,1511 @@
+/*
+ * Styles for the figures and interactive tools: pixel images, diagrams, plots, the worked
+ * example, the glossary definitions, the inspector, the training lab and the drawing area.
+ */
+
+/* ---- Containers ------------------------------------------------------------------------------- */
+
+.tool,
+.figure-box {
+  margin: 1.5rem 0;
+}
+
+.tool {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.tool:empty,
+.figure-box:empty {
+  display: none;
+}
+
+.tool-placeholder,
+.figure-status,
+.figure-caption,
+.precision-note {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.tool-placeholder {
+  margin: 0;
+  font-style: italic;
+}
+
+.precision-note {
+  margin: 0.5rem 0 0;
+}
+
+/* Numbers line up in columns and never break across lines. */
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.emphasis {
+  font-weight: 700;
+}
+
+.button-row,
+.figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.figure-row > figure {
+  margin: 0;
+}
+
+.figure-row > svg {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+
+.figure-arrow {
+  font-size: 1.6rem;
+  color: var(--color-text-muted);
+}
+
+.steps > li {
+  margin-bottom: 0.5rem;
+}
+
+.start-features {
+  padding-left: 1.2rem;
+}
+
+/* Pixel images are drawn on a canvas with one square per value; keep the squares sharp. */
+canvas.pixel-image {
+  image-rendering: pixelated;
+  border: 1px solid var(--color-border-strong);
+  background: #ffffff;
+}
+
+/* ---- Sliders and choices ------------------------------------------------------------------------ */
+
+.slider-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(8rem, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.4rem 0;
+}
+
+.slider-row output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* On narrow screens (FR-033) the label takes its own line, above the slider and its value. */
+@media (max-width: 30rem) {
+  .slider-row {
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    row-gap: 0.25rem;
+  }
+
+  .slider-row label {
+    grid-column: 1 / -1;
+  }
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 2rem;
+  accent-color: var(--color-accent);
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+.choice-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+/* ---- Tables of numbers ---------------------------------------------------------------------------- */
+
+.data-table {
+  font-size: 0.92rem;
+}
+
+.data-table caption,
+.pixel-table caption,
+.probability-table caption {
+  caption-side: top;
+  padding-bottom: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.data-table .emphasis,
+.probability-table .emphasis {
+  background: var(--color-highlight);
+}
+
+/* ---- Images as numbers ------------------------------------------------------------------------------ */
+
+.pixel-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.pixel-grid__image {
+  margin: 0;
+}
+
+.pixel-grid__canvas {
+  display: block;
+  width: 336px;
+  max-width: 100%;
+  cursor: crosshair;
+}
+
+.pixel-grid__values {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.pixel-zoom {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pixel-readout {
+  min-height: 3.2em;
+}
+
+.pixel-table td,
+.pixel-table th {
+  padding: 0.2rem 0.35rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.pixel-table td.is-selected {
+  outline: 3px solid #c25e00;
+  outline-offset: -3px;
+}
+
+.pixel-table--full td,
+.pixel-table--full th {
+  min-width: 3.1rem;
+  padding: 0.1rem 0.2rem;
+  font-size: 0.72rem;
+}
+
+.pixel-numbers {
+  margin-top: 1rem;
+}
+
+/* ---- A single neuron ------------------------------------------------------------------------------- */
+
+.neuron-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.neuron-demo__picture {
+  margin: 0;
+}
+
+.neuron-demo__picture canvas {
+  display: block;
+  width: 168px;
+}
+
+.neuron-demo__controls {
+  flex: 1 1 20rem;
+}
+
+.formula__line {
+  display: block;
+}
+
+.neuron-plot,
+.error-plot,
+.valley-plot {
+  max-width: 34rem;
+}
+
+/* ---- Plots (SVG) ---------------------------------------------------------------------------------- */
+
+.curve-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+}
+
+.curve-plot__axes text {
+  fill: var(--color-text-muted);
+}
+
+.curve-plot__axes line {
+  stroke: var(--color-border-strong);
+}
+
+.curve-plot__grid {
+  stroke-opacity: 0.35;
+}
+
+.curve-plot__axis {
+  stroke-width: 1.5;
+}
+
+.curve-plot__label {
+  fill: var(--color-text) !important;
+  font-size: 13px;
+}
+
+.curve-plot__curve {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.curve-plot__point,
+.curve-plot__ball {
+  fill: var(--color-focus);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.curve-plot__guide {
+  stroke: var(--color-text-muted);
+  stroke-dasharray: 4 4;
+}
+
+.curve-plot__real {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.curve-plot__note {
+  fill: var(--color-text);
+  font-size: 12px;
+}
+
+.curve-plot__trail {
+  fill: none;
+  stroke: var(--color-focus);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.curve-plot__past {
+  fill: var(--color-focus);
+  fill-opacity: 0.55;
+}
+
+.curve-plot__tangent {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.valley-controls {
+  margin: 0.75rem 0;
+}
+
+.valley-readout p {
+  margin: 0.4rem 0;
+}
+
+/* ---- Probabilities ------------------------------------------------------------------------------- */
+
+.probability-table {
+  width: 100%;
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+
+.probability-table th,
+.probability-table td {
+  border: 0;
+  padding: 0.15rem 0.5rem;
+}
+
+.probability-table th[scope="row"] {
+  width: 2rem;
+  background: none;
+  text-align: center;
+}
+
+.probability-bar-cell {
+  width: 55%;
+}
+
+.probability-bar {
+  display: block;
+  width: calc(var(--p) * 100%);
+  min-width: 1px;
+  height: 0.9rem;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.probability-table tr.is-guess th,
+.probability-table tr.is-guess .probability-value {
+  font-weight: 700;
+}
+
+.probability-note {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: left !important;
+}
+
+/* ---- Network diagrams ---------------------------------------------------------------------------- */
+
+.diagram-figure {
+  margin: 0;
+}
+
+.network-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 13px;
+}
+
+/* The fully labelled miniature network stays readable: it scrolls rather than shrinking. */
+.network-diagram[data-label-all="true"] {
+  min-width: 860px;
+}
+
+.diagram-heading {
+  fill: var(--color-text);
+  font-weight: 600;
+}
+
+.diagram-gap,
+.diagram-value,
+.diagram-bias {
+  fill: var(--color-text);
+}
+
+.diagram-bias {
+  font-size: 12px;
+}
+
+.diagram-node,
+.diagram-cell {
+  stroke: var(--color-text);
+  stroke-width: 1;
+}
+
+.diagram-node.is-empty,
+.diagram-cell.is-empty {
+  fill: var(--color-surface);
+}
+
+.diagram-node-label {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+
+.diagram-cell-label {
+  fill: var(--color-text);
+  font-size: 11.5px;
+}
+
+.diagram-edges line,
+.diagram-connector {
+  stroke: var(--color-border-strong);
+  stroke-opacity: 0.45;
+}
+
+.diagram-edges.is-highlighted line,
+.diagram-edges .is-highlighted line {
+  stroke: var(--color-accent);
+  stroke-opacity: 0.8;
+}
+
+.diagram-weighted-edge {
+  stroke-opacity: 1 !important;
+}
+
+.diagram-label-bg {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+}
+
+.diagram-hatch {
+  stroke-width: 1.5;
+}
+
+.diagram-layer.is-highlighted .diagram-node,
+.diagram-weights.is-highlighted .diagram-cell {
+  stroke: var(--color-focus);
+  stroke-width: 3;
+}
+
+/* ---- Weight images and digit thumbnails ---------------------------------------------------------- */
+
+.weight-gallery,
+.thumbnail-grid,
+.gallery {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.weight-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+
+.thumbnail-grid {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  margin-bottom: 0.75rem;
+}
+
+.weight-image,
+.thumbnail {
+  margin: 0;
+  text-align: center;
+}
+
+.weight-image canvas {
+  width: 84px;
+}
+
+.thumbnail canvas {
+  width: 56px;
+}
+
+.weight-image figcaption,
+.thumbnail figcaption {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.legend {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.legend__swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  vertical-align: -0.1rem;
+}
+
+.legend__swatch--positive {
+  background: #1f5fa8;
+}
+
+.legend__swatch--negative {
+  background: repeating-linear-gradient(45deg, #b3261e 0 3px, #ffffff 3px 4px);
+}
+
+/* ---- Gallery of test results ------------------------------------------------------------------------- */
+
+.result-summary p {
+  margin: 0.3rem 0;
+}
+
+.gallery-heading {
+  font-size: 1.1rem;
+}
+
+.gallery {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+.gallery-item {
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-success);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.gallery-item.is-wrong {
+  border-left-color: var(--color-error);
+}
+
+.gallery-item canvas {
+  display: block;
+  width: 84px;
+}
+
+.gallery-item figcaption {
+  margin-top: 0.35rem;
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+
+.gallery-mark {
+  font-weight: 700;
+}
+
+.is-correct .gallery-mark {
+  color: var(--color-success);
+}
+
+.is-wrong .gallery-mark {
+  color: var(--color-error);
+}
+
+/* ---- Worked example --------------------------------------------------------------------------------- */
+
+.worked-steps {
+  padding-left: 0;
+  list-style: none;
+}
+
+.worked-step {
+  margin: 1.5rem 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.worked-step > h3 {
+  margin-top: 0.5rem;
+}
+
+.worked-details {
+  margin: 0.6rem 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.worked-details[open] {
+  padding-bottom: 0.75rem;
+}
+
+.worked-details > summary {
+  font-weight: 600;
+}
+
+/* ---- Glossary ----------------------------------------------------------------------------------------- */
+
+/* A definition opens on top of the page, centered, without moving the text underneath. */
+.glossary-entry[popover] {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.25);
+}
+
+.glossary-entry::backdrop {
+  background: rgb(0 0 0 / 0.15);
+}
+
+.glossary-entry dfn {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 1.15rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.glossary-entry p {
+  margin: 0 0 0.75rem;
+}
+
+.glossary-entry__close {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Browsers without popover support (and no JavaScript) list the definitions at the end. */
+.glossary-definitions {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.glossary-entries dt {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.glossary-entries dt:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.glossary-entries dd {
+  margin: 0.25rem 0 0;
+}
+
+.glossary-entries dd p {
+  margin: 0 0 0.5rem;
+}
+
+/* ---- Gradient check (backpropagation, advanced view) ---------------------------------------------- */
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+select {
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.gradient-check__table th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.gradient-check__table td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gradient-check__verdict {
+  font-weight: 600;
+}
+
+/* ---- Formulas over several lines (mathml.js aligned()) --------------------------------------------- */
+
+/* Like TeX's "align": the left-hand side is right-aligned, everything after it left-aligned.
+   Child combinators keep these rules away from matrices nested inside a line. */
+mtable.aligned > mtr > mtd {
+  padding: 0.2em 0;
+  text-align: left;
+}
+
+mtable.aligned > mtr > mtd:first-child {
+  text-align: right;
+}
+
+/* Formulas with substituted numbers (worked example, advanced view) are long; a slightly smaller
+   size lets them fit the column on a laptop screen. Narrower screens scroll the formula. */
+math.formula-dense {
+  font-size: 0.85em;
+}
+
+/* ---- Learning-step inspector ------------------------------------------------------------------- */
+
+.inspector {
+  border-radius: var(--radius);
+}
+
+.inspector:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.inspector__hint,
+.inspector__legend,
+.inspector__digit-caption {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.inspector__setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+}
+
+.inspector__inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1.25rem;
+}
+
+.inspector__inputs .control-row {
+  margin: 0;
+}
+
+.inspector__drawing {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.inspector__inputs input[type="number"] {
+  width: 7rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.phase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.phase-chip {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.phase-chip.is-done {
+  background: var(--color-surface-2);
+}
+
+.phase-chip[aria-current="step"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+.phase-chip__number {
+  margin-right: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.inspector__phase {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.inspector__explanation {
+  min-height: 4.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+.inspector__explanation p {
+  margin: 0.4rem 0;
+}
+
+.inspector__digit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.inspector__digit figure {
+  margin: 0;
+  text-align: center;
+}
+
+.inspector__digit figcaption {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.inspector__digit-caption {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.param-grids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+
+.param-block {
+  margin: 0;
+}
+
+.param-block figcaption,
+.param-grid caption {
+  max-width: 17rem;
+  margin-bottom: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.param-grid {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+
+.param-grid th,
+.param-grid td {
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.param-grid th[scope="row"] {
+  padding-right: 0.4rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.param {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.2rem;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.param:hover {
+  border-color: var(--color-accent);
+}
+
+.param[aria-pressed="true"] {
+  border: 2px solid var(--color-focus);
+  background: var(--color-highlight);
+}
+
+.param__gradient {
+  color: var(--color-accent);
+  font-size: 0.72rem;
+}
+
+/* Narrow screens: smaller buttons, so that a 4 × 4 grid fits without scrolling. */
+@media (max-width: 30rem) {
+  .param {
+    min-width: 3.4rem;
+    padding: 0.15rem 0.15rem;
+    font-size: 0.72rem;
+  }
+
+  .param__gradient {
+    font-size: 0.66rem;
+  }
+}
+
+.param-block {
+  max-width: 100%;
+}
+
+.param__gradient:empty {
+  display: none;
+}
+
+.param-bias {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+}
+
+.pending {
+  color: var(--color-text-muted);
+}
+
+.neuron-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.neuron-images figure {
+  max-width: 10rem;
+  margin: 0;
+}
+
+.neuron-images figcaption {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.neuron-image {
+  cursor: crosshair;
+}
+
+.diagram-selection {
+  fill: none;
+  stroke: var(--color-focus);
+  stroke-width: 3;
+}
+
+.inspector__detail,
+.inspector__compare {
+  margin-top: 1rem;
+  padding: 0.25rem 1rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.inspector__detail h4,
+.inspector__compare h4 {
+  margin: 0.6rem 0;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) 1fr;
+  gap: 0.45rem 1rem;
+  margin: 0;
+}
+
+.detail-list dt {
+  font-weight: 600;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .detail-list {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-list dd {
+    margin-bottom: 0.4rem;
+  }
+}
+
+.inspector__compare tr.is-target th {
+  color: var(--color-accent);
+}
+
+/* ---- Training lab ------------------------------------------------------------------------------ */
+
+.lab__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .lab__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lab__settings {
+  min-width: 0;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.lab__settings:disabled {
+  opacity: 0.75;
+}
+
+.lab-setting {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  margin: 0.55rem 0;
+}
+
+.lab-setting > label {
+  font-weight: 600;
+}
+
+.lab-setting__hint {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Narrow screens: each label above its control, so the slider keeps its width. */
+@media (max-width: 30rem) {
+  .lab-setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-setting__hint {
+    grid-column: 1;
+  }
+}
+
+.lab-setting__range {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.lab-setting__range input[type="range"] {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.lab-setting__value {
+  min-width: 2.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lab-setting input[type="number"] {
+  width: 9.5rem;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.lab-setting [aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.lab__run .lab-setting {
+  margin-top: 0;
+}
+
+.lab__plan {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.lab__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lab__state {
+  margin: 0.75rem 0 0.4rem;
+}
+
+.lab__progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--color-accent);
+}
+
+.lab__error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.lab__error:empty {
+  display: none;
+}
+
+.lab__finished {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--color-success);
+  background: var(--color-surface-2);
+}
+
+.lab__divergence {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem 0.5rem;
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.lab__divergence h4 {
+  margin: 0.6rem 0;
+  color: var(--color-error);
+}
+
+.lab__charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.lab-chart,
+.lab-figure {
+  margin: 0;
+}
+
+.lab-figure {
+  margin-top: 1.25rem;
+}
+
+.lab-chart figcaption,
+.lab-figure figcaption,
+.lab__note {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.lab-figure figcaption strong {
+  color: var(--color-text);
+}
+
+.lab__note {
+  display: inline;
+}
+
+svg.line-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.chart-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.chart-axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.chart-tick,
+.chart-label,
+.chart-legend {
+  fill: var(--color-text);
+  font-size: 11px;
+}
+
+.chart-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chart-line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-line--raw {
+  stroke-width: 1;
+  stroke-opacity: 0.4;
+}
+
+.chart-line--smooth {
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+}
+
+.chart-marker {
+  fill: var(--color-accent);
+}
+
+.lab-weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.lab-weights[data-size="medium"] {
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+}
+
+.lab-weights[data-size="small"] {
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+}
+
+.lab-weights canvas {
+  width: 100%;
+  height: auto;
+}
+
+.lab-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.lab-sample {
+  margin: 0;
+  padding: 0.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.lab-sample canvas {
+  width: 100%;
+  max-width: 3.5rem;
+  height: auto;
+}
+
+.lab-sample__answer {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-sample.is-correct {
+  border-color: var(--color-success);
+}
+
+.lab-sample.is-wrong {
+  border-color: var(--color-error);
+  border-style: dashed;
+}
+
+.lab-sample.is-wrong .lab-sample__answer {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* ---- Draw your digit (T087–T091) ------------------------------------------------------------- */
+
+.draw {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+}
+
+/* One column on narrow screens: the drawing area first, then the results. */
+@media (max-width: 52rem) {
+  .draw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.draw__input,
+.draw__output {
+  min-width: 0;
+}
+
+.draw__hint {
+  max-width: 280px;
+  margin-top: 0;
+}
+
+/* White paper and black ink in both color schemes, like every digit image. */
+.draw__canvas {
+  display: block;
+  width: min(100%, 280px);
+  height: auto;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: #ffffff;
+  cursor: crosshair;
+  /* A finger draws instead of scrolling the page (FR-024). */
+  touch-action: none;
+}
+
+.draw__buttons {
+  margin: 0.75rem 0;
+}
+
+.draw__samples {
+  max-width: 280px;
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.draw__sample-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.draw__sample {
+  min-width: 0;
+  padding-inline: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.draw__network {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.draw__network > label,
+.draw__send-row > label {
+  font-weight: 600;
+}
+
+.draw__network-info,
+.draw__network-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.draw__network-hint {
+  color: var(--color-text-muted);
+}
+
+.draw__heading {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.draw__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+/* 8rem: three stages side by side in the results column, two per row on a phone. */
+.draw-stage {
+  width: 8rem;
+  margin: 0;
+}
+
+.draw-stage__box {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--color-border-strong);
+  background: #ffffff;
+}
+
+.draw-stage__image.is-pixelated {
+  image-rendering: pixelated;
+}
+
+.draw-stage__empty {
+  color: #525866;
+  font-size: 0.85rem;
+}
+
+.draw-stage figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.draw-stage__title,
+.draw-stage__size {
+  display: block;
+}
+
+.draw-stage__size {
+  color: var(--color-text-muted);
+}
+
+.draw__note {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--color-notice-border);
+  background: var(--color-notice-bg);
+}
+
+.draw__hidden {
+  margin: 1rem 0 0;
+}
+
+.draw__hidden canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.draw__hidden figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.draw__send {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.draw__send-hint {
+  margin-top: 0.25rem;
+}
+
+.draw__send-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.draw__send-row select[aria-invalid="true"] {
+  border-color: var(--color-error);
+  outline: 2px solid var(--color-error);
+}
+
+.draw__send-error {
+  margin-bottom: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.draw__send-error:empty {
+  display: none;
+}

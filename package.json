@@ -1,0 +1,27 @@
+{
+  "name": "neural-net-for-dummies",
+  "version": "0.1.0",
+  "description": "An interactive, beginner-friendly tutorial on how a neural network learns to read handwritten digits.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "data:prepare": "node scripts/prepare-data.mjs",
+    "data:pretrain": "node scripts/train-pretrained.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3"
+  }
+}

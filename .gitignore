@@ -1,0 +1,25 @@
+# Dependencies (development tools only; the site has no runtime dependencies)
+node_modules/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Raw MNIST downloads used only by the data scripts (the generated subset in site/data/ is committed)
+mnist-raw/
+
+# Local editor and agent settings
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Logs, environment files and OS clutter
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Local scratch files (never committed)
+.scratch/

@@ -67,30 +67,30 @@ Each one splits existing logic out so it can be tested, and none adds a dependen
 [quickstart.md](quickstart.md#quality-gates-the-same-as-in-ci) can run, even though the project is still
 empty.
 
-- [ ] T001 Create the directory tree from plan.md:
+- [X] T001 Create the directory tree from plan.md:
   - `site/styles/`
   - `site/js/nn/`, `site/js/data/`, `site/js/training/`, `site/js/ui/`, `site/js/util/`
   - `site/data/`
   - `scripts/`
   - `tests/unit/`, `tests/e2e/`
   - `.github/workflows/`
-- [ ] T002 Create `package.json` with:
+- [X] T002 Create `package.json` with:
   - `"type": "module"`, `"private": true` and `"engines": { "node": ">=22" }`;
   - the scripts `serve`, `format`, `format:check`, `lint`, `test` (`node --test tests/unit/`),
     `test:e2e` (`playwright test`), `data:prepare` and `data:pretrain`;
   - development dependencies only: `eslint`, `@eslint/js`, `prettier` and `@playwright/test`,
     installed with `npm install --save-dev --save-exact` so that `package-lock.json` pins them
     (research R16, R17).
-- [ ] T003 [P] Create `.gitignore` with: `node_modules/`, `test-results/`, `playwright-report/`,
+- [X] T003 [P] Create `.gitignore` with: `node_modules/`, `test-results/`, `playwright-report/`,
   `.claude/settings.local.json`, `mnist-raw/`.
-- [ ] T004 [P] Create `eslint.config.js`:
+- [X] T004 [P] Create `eslint.config.js`:
   - use a flat config with `@eslint/js` recommended rules;
   - declare browser globals for `site/js/**`, worker globals for `site/js/training/worker.js` and
     Node globals for `scripts/**` and `tests/**`;
   - do not use the `globals` package; declare the needed globals inline.
-- [ ] T005 [P] Create `.prettierrc.json` (default settings, `printWidth` 100) and `.prettierignore`
+- [X] T005 [P] Create `.prettierrc.json` (default settings, `printWidth` 100) and `.prettierignore`
   (`site/data/`, `package-lock.json`, `playwright-report/`, `test-results/`).
-- [ ] T006 [P] Write `tests/unit/serve.test.js` first and confirm it fails. Start the server from
+- [X] T006 [P] Write `tests/unit/serve.test.js` first and confirm it fails. Start the server from
   `scripts/serve.mjs` on a free port and assert:
   - `GET /` returns `index.html` as `text/html`;
   - `.js`, `.css`, `.json` and `.gz` files get the MIME types listed in T007, and `.gz` responses
@@ -98,7 +98,7 @@ empty.
   - a missing file returns 404;
   - path-traversal attempts (`/../package.json`, `/%2e%2e/package.json`, `/..%2fpackage.json`)
     never return a file from outside `site/`.
-- [ ] T007 [P] Implement the static development server in `scripts/serve.mjs` using `node:http`
+- [X] T007 [P] Implement the static development server in `scripts/serve.mjs` using `node:http`
   with no dependencies (research R18):
   - export `startServer({ root, port })`, which returns the `http.Server`, and start the server
     only when the file is run directly, so T006 can test it;
@@ -107,19 +107,19 @@ empty.
     `application/octet-stream`, without a `Content-Encoding` header) and `.md`;
   - refuse to serve paths that escape `site/` (path traversal);
   - afterwards, T006 must pass.
-- [ ] T008 [P] Create `playwright.config.js`:
+- [X] T008 [P] Create `playwright.config.js`:
   - projects for `chromium`, `firefox` and `webkit`;
   - `webServer: { command: "npm run serve", url: "http://localhost:8080" }`;
   - `testDir: "tests/e2e"`.
-- [ ] T009 [P] Create the CI workflow in `.github/workflows/ci.yml`:
+- [X] T009 [P] Create the CI workflow in `.github/workflows/ci.yml`:
   - triggers: push and pull request;
   - steps: Node LTS → `npm ci` → `npm run format:check` → `npm run lint` → `npm test` →
     `npx playwright install --with-deps` → `npm run test:e2e` → `npm audit --audit-level=high`
     (plan, constitution gates).
-- [ ] T010 [P] Create `LICENSE` with the MIT license text, using the copyright holder from
+- [X] T010 [P] Create `LICENSE` with the MIT license text, using the copyright holder from
   `git config user.name`. Flag in the commit message that the owner must confirm the license
   (research R19).
-- [ ] T011 [P] Create a first `README.md` with a project summary and the prerequisites, setup,
+- [X] T011 [P] Create a first `README.md` with a project summary and the prerequisites, setup,
   run and quality-gate commands from [quickstart.md](quickstart.md).
 
 **Checkpoint**: `npm ci`, `npm run lint`, `npm run format:check` and `npm test` all succeed. At this
@@ -136,7 +136,7 @@ these.
 
 ### Tests for the foundation (write first, confirm they fail)
 
-- [ ] T012 [P] Write the network unit tests in `tests/unit/network.test.js`. They cover
+- [X] T012 [P] Write the network unit tests in `tests/unit/network.test.js`. They cover
   guarantees 1–7 of [contracts/nn-core.md](contracts/nn-core.md#guarantees-each-is-checked-by-a-unit-test):
   1. gradient check on random small networks, relative error < 1e-6;
   2. exact update, `after = before − η·grad`;
@@ -147,7 +147,7 @@ these.
   7. B identical examples in a batch equal 1 example.
 
   Every floating-point assertion uses an explicit tolerance.
-- [ ] T013 [P] Write the data unit tests in `tests/unit/data.test.js`. They read the committed
+- [X] T013 [P] Write the data unit tests in `tests/unit/data.test.js`. They read the committed
   `site/data/*` files with `node:fs` and `node:zlib` and check:
   - byte sizes (`data-model.md: Dataset.trainImages`, `Dataset.trainLabels`,
     `Dataset.testImages`, `Dataset.testLabels`);
@@ -155,17 +155,17 @@ these.
   - the manifest's `sha256` values match;
   - `formatVersion` is 1, and an unknown version is rejected
     ([contracts/data-formats.md](contracts/data-formats.md#rules)).
-- [ ] T014 [P] Write the pretrained-network unit tests in `tests/unit/pretrained.test.js`:
+- [X] T014 [P] Write the pretrained-network unit tests in `tests/unit/pretrained.test.js`:
   - the committed weights have the size and order given by `manifest.pretrained` (`W1, b1, W2,
     b2`);
   - accuracy on the bundled test set is at least 0.95 (SC-004);
   - the recomputed accuracy matches `manifest.pretrained.testAccuracy` to within 0.001.
-- [ ] T015 [P] Write the number-formatting unit tests in `tests/unit/format.test.js`:
+- [X] T015 [P] Write the number-formatting unit tests in `tests/unit/format.test.js`:
   - beginner view: 3 significant digits; advanced view: 6 significant digits;
   - small magnitudes switch to scientific notation in the advanced view;
   - negative values and zero are handled;
   - a precision label is returned (research R14).
-- [ ] T016 [P] Write the storage unit tests in `tests/unit/storage.test.js`. Using a fake storage
+- [X] T016 [P] Write the storage unit tests in `tests/unit/storage.test.js`. Using a fake storage
   object, check:
   - a value that is read successfully is returned;
   - if storage throws an error on read or write, the default value is returned;
@@ -175,15 +175,15 @@ these.
 
 ### Network core (`site/js/nn/`, pure ES modules)
 
-- [ ] T017 [P] Implement `createRng` (mulberry32) and `shuffleInPlace` (Fisher–Yates) in
+- [X] T017 [P] Implement `createRng` (mulberry32) and `shuffleInPlace` (Fisher–Yates) in
   `site/js/nn/random.js`, with JSDoc comments (research R9, contracts/nn-core.md `random.js`).
-- [ ] T018 [P] Implement the activation functions in `site/js/nn/activations.js`:
+- [X] T018 [P] Implement the activation functions in `site/js/nn/activations.js`:
   - `sigmoid` and `sigmoidDerivativeFromActivation`;
   - `softmax`, which subtracts max(z) for numerical stability.
 
   Each has JSDoc stating the formula (contracts/nn-core.md).
-- [ ] T019 [P] Implement `crossEntropy` in `site/js/nn/loss.js`, clamping with `1e-12` (contracts/nn-core.md).
-- [ ] T020 Implement `site/js/nn/network.js` (depends on T017–T019), with JSDoc on every function
+- [X] T019 [P] Implement `crossEntropy` in `site/js/nn/loss.js`, clamping with `1e-12` (contracts/nn-core.md).
+- [X] T020 Implement `site/js/nn/network.js` (depends on T017–T019), with JSDoc on every function
   that states array shapes:
   - the functions `createNetwork` (Xavier-uniform weights, zero biases), `networkFromParameters`,
     `cloneNetwork`, `forward`, `backward`, `applyGradients`, `learningStep`, `trainBatch`
@@ -199,13 +199,13 @@ these.
     - `Learning Step.delta2`, `Learning Step.dW2`, `Learning Step.db2`;
     - `Learning Step.delta1`, `Learning Step.dW1`, `Learning Step.db1`;
     - `Learning Step.learningRate`, `Learning Step.before`, `Learning Step.after`.
-- [ ] T021 Implement `checkGradient` (central differences, restoring the network afterwards) in
+- [X] T021 Implement `checkGradient` (central differences, restoring the network afterwards) in
   `site/js/nn/gradient-check.js` (contracts/nn-core.md `gradient-check.js`). Afterwards, T012
   must pass.
 
 ### Bundled data (`scripts/`, `site/js/data/`, `site/data/`)
 
-- [ ] T022 Implement `site/js/data/decode.js`, the pure decoders shared by the browser and Node:
+- [X] T022 Implement `site/js/data/decode.js`, the pure decoders shared by the browser and Node:
   - `decodeDataset(manifest, buffers)` returns a Dataset (`data-model.md: Dataset.trainImages`,
     `Dataset.trainLabels`, `Dataset.testImages`, `Dataset.testLabels`, `Dataset.manifest`);
   - `getExample(dataset, split, index)` returns a Digit Example with pixels divided by 255
@@ -214,7 +214,7 @@ these.
   - `decodePretrained(manifest, buffer)` returns a Network with `origin: "pretrained"`;
   - every decoder validates byte sizes and `formatVersion`
     ([contracts/data-formats.md](contracts/data-formats.md#rules)).
-- [ ] T023 Implement `scripts/prepare-data.mjs` (depends on T017 and T022):
+- [X] T023 Implement `scripts/prepare-data.mjs` (depends on T017 and T022):
   - read the four MNIST IDX `.gz` files from the folder given with `--input`;
   - pick a class-balanced subset of 10,000 training and 2,000 test images using seed 42
     (training images from the official training set, test images from the official test set);
@@ -222,39 +222,39 @@ these.
     `test-labels.u8.gz` and `manifest.json` (with the `sha256` values) using `node:zlib` and
     `node:crypto`;
   - follow research R5 and [contracts/data-formats.md](contracts/data-formats.md).
-- [ ] T024 Run `npm run data:prepare -- --input ./mnist-raw` and commit the generated
+- [X] T024 Run `npm run data:prepare -- --input ./mnist-raw` and commit the generated
   `site/data/*.u8.gz` files and `site/data/manifest.json`. T013 must then pass.
-- [ ] T025 [P] Write `site/data/LICENSE-DATA.md`, the CC BY-SA 3.0 notice with MNIST attribution
+- [X] T025 [P] Write `site/data/LICENSE-DATA.md`, the CC BY-SA 3.0 notice with MNIST attribution
   (LeCun, Cortes, Burges). It covers the data subset and the pretrained weights (research R19).
-- [ ] T026 Implement `scripts/train-pretrained.mjs` (depends on T020, T022, T024):
+- [X] T026 Implement `scripts/train-pretrained.mjs` (depends on T020, T022, T024):
   - train a 784-32-10 network on all 60,000 official training images with random shifts of up to
     ±2 pixels, for 15 epochs, with learning rate 0.5, batch size 32 and seed 42 (research R6);
   - write `site/data/pretrained-784-32-10.f32.gz` as little-endian Float32 values;
   - update `manifest.pretrained`, including `testAccuracy` and `sha256`.
-- [ ] T027 Run `npm run data:pretrain -- --input ./mnist-raw` and commit the weights and the
+- [X] T027 Run `npm run data:pretrain -- --input ./mnist-raw` and commit the weights and the
   updated manifest. T014 must then pass. If the accuracy is below 0.95, tune the epochs and record
   the change in research.md R6.
-- [ ] T028 Implement the browser loader `site/js/data/load.js`:
+- [X] T028 Implement the browser loader `site/js/data/load.js`:
   - `loadDataset` and `loadPretrained` fetch the files, decompress them with
     `DecompressionStream('gzip')` and pass the bytes to `decode.js`;
   - failures reject with a readable error message.
 
 ### Shared utilities
 
-- [ ] T029 [P] Implement `site/js/util/format.js`: `formatNumber(value, view)` returns a string
+- [X] T029 [P] Implement `site/js/util/format.js`: `formatNumber(value, view)` returns a string
   and a precision label (research R14). Afterwards, T015 must pass.
-- [ ] T030 [P] Implement `site/js/util/storage.js`: `readPreference(key, validate, fallback)` and
+- [X] T030 [P] Implement `site/js/util/storage.js`: `readPreference(key, validate, fallback)` and
   `writePreference(key, value)`, wrapped in try/catch, with the keys `nnfd.view` and
   `nnfd.lastChapter` (`data-model.md: View Preference.view`, `View Preference.lastChapter`).
   Afterwards, T016 must pass.
-- [ ] T031 [P] Implement the miniature-network input in `site/js/data/preprocess.js`:
+- [X] T031 [P] Implement the miniature-network input in `site/js/data/preprocess.js`:
   `poolTo4x4(pixels28)` averages each 7×7 block into a 4×4 grid (16 inputs), and
   `miniSubset(dataset)` keeps only the digits {0, 1, 7}, remapped to class indices 0–2
   (data-model.md "Derived view", research R4).
 
 ### Page shell
 
-- [ ] T032 Create the shell of `site/index.html`:
+- [X] T032 Create the shell of `site/index.html`:
   - `lang="en"`, viewport meta, and links to the stylesheets and to `js/main.js`
     (`type="module"`);
   - landmarks: `<header>` (title plus an empty slot for the view switch), `<nav aria-label="Chapters">`
@@ -267,17 +267,17 @@ these.
     (`data-model.md: Chapter.tools`);
   - a `<section id="glossary">`;
   - a `<noscript>` notice explaining that the interactive parts need a current browser.
-- [ ] T033 [P] Create `site/styles/base.css`:
+- [X] T033 [P] Create `site/styles/base.css`:
   - layout that works from 360 px wide with a 16 px gutter and no horizontal scrolling;
   - typography;
   - light and dark color tokens that meet WCAG AA contrast;
   - a visible `:focus-visible` style;
   - a `@media (prefers-reduced-motion: reduce)` block that turns off all transitions and
     animations (FR-032, FR-033).
-- [ ] T034 [P] Create `site/styles/views.css`. By default, `.v-advanced` is hidden; when
+- [X] T034 [P] Create `site/styles/views.css`. By default, `.v-advanced` is hidden; when
   `html[data-view="advanced"]` is set, `.v-advanced` is shown and `.v-beginner` is hidden.
   `.v-shared` is always shown (contracts/ui-contract.md "The view switch").
-- [ ] T035 Implement the hash router in `site/js/ui/router.js`:
+- [X] T035 Implement the hash router in `site/js/ui/router.js`:
   - routes `#/`, `#/<chapter-id>`, `#/<chapter-id>/<section-anchor>` and `#/glossary`; an unknown
     route shows the start page with a notice;
   - shows one chapter at a time, with back and forward working through the browser history;
@@ -285,12 +285,12 @@ these.
     (`data-model.md: View Preference.lastChapter`);
   - sends a `chapterchange` event;
   - follows [contracts/ui-contract.md → Routes](contracts/ui-contract.md#routes-url-hash).
-- [ ] T036 [P] Implement the canvas heatmap helper `site/js/ui/pixel-image.js`:
+- [X] T036 [P] Implement the canvas heatmap helper `site/js/ui/pixel-image.js`:
   `drawPixelImage(canvas, values, width, height, { scale, diverging })`:
   - grayscale for pixels, a diverging scale for weights and gradients;
   - sign markers so that color is not the only cue (research R21);
   - sets an accessible name on the canvas.
-- [ ] T037 Implement the startup code in `site/js/main.js` (research R22):
+- [X] T037 Implement the startup code in `site/js/main.js` (research R22):
   - start the router;
   - import every module statically (no dynamic `import()`), so all code arrives with the page;
   - after the first paint, load the dataset and pretrained network in the background, keeping one
@@ -319,7 +319,7 @@ how a weight changes after an error (spec US1, SC-001, SC-002).
 
 ### Tests for User Story 1 (write first, confirm they fail)
 
-- [ ] T038 [P] [US1] Write `tests/unit/content.test.js`. Parse `site/index.html` with plain string
+- [X] T038 [P] [US1] Write `tests/unit/content.test.js`. Parse `site/index.html` with plain string
   and regex parsing or `node:` built-ins, and assert:
   - all 13 chapter ids are present, in order (`data-model.md: Chapter.id`, `Chapter.order`);
   - each chapter has exactly one `<h2>` (`data-model.md: Chapter.title`);
@@ -329,15 +329,15 @@ how a weight changes after an error (spec US1, SC-001, SC-002).
     linked at least once (`data-model.md: Chapter.terms`, `Glossary Term.id`);
   - every glossary entry has a term and a beginner definition
     (`data-model.md: Glossary Term.term`, `Glossary Term.beginnerDefinition`).
-- [ ] T039 [P] [US1] Write `tests/unit/mini-network.test.js`. Train the miniature network
+- [X] T039 [P] [US1] Write `tests/unit/mini-network.test.js`. Train the miniature network
   `[16, 3, 3]` with `classLabels [0, 1, 7]` on `miniSubset` of the bundled training data and
   assert at least 85% accuracy on the matching test digits (research R4). If it fails, apply the
   7×7 fallback from R4 and update data-model.md.
-- [ ] T040 [P] [US1] Write `tests/unit/worked-example.test.js`. For the fixed worked-example
+- [X] T040 [P] [US1] Write `tests/unit/worked-example.test.js`. For the fixed worked-example
   input, every value returned by `buildWorkedExample` must equal the matching field of
   `learningStep` (FR-003, FR-004). Running `forward` again on the updated network must lower the
   loss and raise `p[target]` (US1 scenario 4).
-- [ ] T041 [P] [US1] Write `tests/e2e/navigation.spec.js`. It covers:
+- [X] T041 [P] [US1] Write `tests/e2e/navigation.spec.js`. It covers:
   - every route in [ui-contract.md](contracts/ui-contract.md#routes-url-hash) opens the right
     chapter;
   - previous and next follow `Chapter.order`;
@@ -345,7 +345,7 @@ how a weight changes after an error (spec US1, SC-001, SC-002).
   - the browser's back button works;
   - an unknown route shows the start page with a notice;
   - opening a glossary popover keeps the route and the scroll position (FR-005).
-- [ ] T042 [P] [US1] Write `tests/e2e/figures.spec.js`, which tests the chapter figures and
+- [X] T042 [P] [US1] Write `tests/e2e/figures.spec.js`, which tests the chapter figures and
   drawing helpers (Principle IV). Values computed in the page are read by importing the modules
   in `page.evaluate`. It checks:
   - **pixel grid** (`images-as-numbers`): focusing or hovering a pixel shows its brightness, and
@@ -362,21 +362,21 @@ how a weight changes after an error (spec US1, SC-001, SC-002).
 
 ### Implementation for User Story 1
 
-- [ ] T043 [US1] Add the table of contents, a progress indicator showing "Chapter n of 13" and
+- [X] T043 [US1] Add the table of contents, a progress indicator showing "Chapter n of 13" and
   previous/next buttons in `site/index.html` and `site/js/ui/router.js` (FR-002).
-- [ ] T044 [P] [US1] Implement the SVG network diagram `site/js/ui/network-diagram.js`:
+- [X] T044 [P] [US1] Implement the SVG network diagram `site/js/ui/network-diagram.js`:
   `renderNetworkDiagram(svg, net, { highlightLayer, values, labelAll })`:
   - for the full-size network, show a sample of input nodes with a "…" marker;
   - for the miniature network, label every node and edge when `labelAll` is set;
   - include `<title>` and `<desc>` (research R11).
-- [ ] T045 [P] [US1] Implement the chapter figures in `site/js/ui/figures.js`, all using real
+- [X] T045 [P] [US1] Implement the chapter figures in `site/js/ui/figures.js`, all using real
   bundled data and real networks (FR-004):
   - the interactive 28×28 brightness grid for an example digit, where the value of a pixel shows
     on hover or focus (US1 scenario 2);
   - a single-neuron demo with adjustable weights, using native range inputs;
   - a gallery of the pretrained network's correct and incorrect classifications for the
     `evaluation` chapter.
-- [ ] T046 [US1] Implement `site/js/ui/worked-example.js` (depends on T020 and T031):
+- [X] T046 [US1] Implement `site/js/ui/worked-example.js` (depends on T020 and T031):
   - `buildWorkedExample(net, x, target, learningRate)` builds a view model without touching the
     page: every intermediate value from `learningStep`, labelled;
   - `mountWorkedExample(container, view)` displays it: input → forward pass → error → backward
@@ -384,34 +384,34 @@ how a weight changes after an error (spec US1, SC-001, SC-002).
     pass re-run after the update;
   - the miniature network is created with seed 42, and the example is a fixed training "7";
   - numbers go through `format.js`, with the precision stated (FR-003).
-- [ ] T047 [US1] Write the beginner content for chapters 1–4 (`problem`, `images-as-numbers`,
+- [X] T047 [US1] Write the beginner content for chapters 1–4 (`problem`, `images-as-numbers`,
   `neuron`, `layers`) in `site/index.html` (`data-model.md: Chapter.beginnerContent`):
   - use plain language, analogies and no symbols before their analogy (FR-006, FR-010);
   - embed the figures from T045 and the diagram from T044.
-- [ ] T048 [US1] Write the beginner content for chapters 5–9 (`forward-pass`, `loss`,
+- [X] T048 [US1] Write the beginner content for chapters 5–9 (`forward-pass`, `loss`,
   `gradient-descent`, `backpropagation`, `weight-update`) in `site/index.html`:
   - explain gradient descent with a valley analogy and the learning rate as step size;
   - explain backpropagation as "passing blame backward";
   - embed the worked example, previewed in `forward-pass` and complete in `weight-update`.
-- [ ] T049 [US1] Write the beginner content for chapters 10–13 (`training-loop`, `evaluation`,
+- [X] T049 [US1] Write the beginner content for chapters 10–13 (`training-loop`, `evaluation`,
   `try-it`, `next-steps`) in `site/index.html`:
   - batches, epochs and shuffling;
   - test accuracy and overfitting, with the gallery from T045;
   - "Where to go next": convolutional networks, ReLU, momentum and Adam (spec Assumptions);
   - placeholder notes inside the lab and draw containers, until US4 and US5 replace them.
-- [ ] T050 [US1] Write the glossary of about 40 terms in `site/index.html`:
+- [X] T050 [US1] Write the glossary of about 40 terms in `site/index.html`:
   - each term is a `popover` element with `id="g-<term>"` and a beginner definition
     (`data-model.md: Glossary Term.id`, `Glossary Term.term`, `Glossary Term.beginnerDefinition`);
   - mark every technical term in chapters 1–13 as
     `<button type="button" class="term" popovertarget="g-…">` (`data-model.md: Chapter.terms`).
     Use buttons, not links: browsers only honour `popovertarget` on buttons, and a `#g-…` link
     would be read as an unknown route (contracts/ui-contract.md "Glossary terms").
-- [ ] T051 [US1] Implement `site/js/ui/glossary.js` (research R13):
+- [X] T051 [US1] Implement `site/js/ui/glossary.js` (research R13):
   - check whether the browser supports popovers; if not, activating a term button goes to
     `#/glossary` and focuses that term's entry;
   - close an open popover with <kbd>Esc</kbd>;
   - make sure opening a popover does not change the route.
-- [ ] T052 [US1] Wire the figures, the network diagram and the worked example into
+- [X] T052 [US1] Wire the figures, the network diagram and the worked example into
   `site/js/main.js` so each starts when its chapter is shown. Add their styles in
   `site/styles/tools.css`.
 
@@ -433,14 +433,14 @@ applied (spec US2, SC-003).
 
 ### Tests for User Story 2 (write first, confirm they fail)
 
-- [ ] T053 [P] [US2] Extend `tests/unit/content.test.js`:
+- [X] T053 [P] [US2] Extend `tests/unit/content.test.js`:
   - every chapter has at least one `.v-advanced` block or a `.v-shared` block that works in both
     views (`data-model.md: Chapter.advancedContent`; FR-009);
   - the advanced content of `backpropagation` contains `<math>` elements.
-- [ ] T054 [P] [US2] Write `tests/unit/mathml.test.js`. It checks that the helper builds valid
+- [X] T054 [P] [US2] Write `tests/unit/mathml.test.js`. It checks that the helper builds valid
   MathML for fractions, subscripts and superscripts, matrices and substituted numbers formatted by
   `format.js`. Use a minimal fake `document` built inside the test file, with no dependency.
-- [ ] T055 [P] [US2] Write `tests/e2e/view-toggle.spec.js`. On each chapter:
+- [X] T055 [P] [US2] Write `tests/e2e/view-toggle.spec.js`. On each chapter:
   - switch with `[data-testid="view-toggle"]` and with <kbd>Alt</kbd>+<kbd>V</kbd>;
   - check that `html[data-view]` changes;
   - check that the topmost `.v-shared` heading moves less than 50 px and the switch takes under
@@ -448,16 +448,16 @@ applied (spec US2, SC-003).
   - check that the state of an embedded tool is unchanged (FR-008);
   - after a reload, the view is still applied (FR-012);
   - the page works when `localStorage` throws an error.
-- [ ] T056 [P] [US2] Extend `tests/e2e/figures.spec.js` to cover the gradient-check demo (T064).
+- [X] T056 [P] [US2] Extend `tests/e2e/figures.spec.js` to cover the gradient-check demo (T064).
   In the advanced view of `#/backpropagation`, selecting a weight shows an analytic gradient, a
   numerical estimate and a relative error below 1e-6. Selecting another weight updates all three.
 
 ### Implementation for User Story 2
 
-- [ ] T057 [P] [US2] Implement `site/js/util/mathml.js` (research R10). It provides small builder
+- [X] T057 [P] [US2] Implement `site/js/util/mathml.js` (research R10). It provides small builder
   functions (`math`, `mi`, `mn`, `mo`, `mfrac`, `msub`, `msup`, `mrow`, `matrix`) that create
   elements in the MathML namespace from a `document` argument. Afterwards, T054 must pass.
-- [ ] T058 [US2] Implement `site/js/ui/view-toggle.js` and add its markup to the header in
+- [X] T058 [US2] Implement `site/js/ui/view-toggle.js` and add its markup to the header in
   `site/index.html`:
   - a `role="switch"` control with `data-testid="view-toggle"` and the shortcut
     <kbd>Alt</kbd>+<kbd>V</kbd>;
@@ -467,31 +467,31 @@ applied (spec US2, SC-003).
   - send a `viewchange` event that tools listen to, so they re-render their wording without
     resetting their state;
   - follow [ui-contract.md](contracts/ui-contract.md#the-view-switch).
-- [ ] T059 [US2] Write the advanced content for chapters 1–4 in `site/index.html`
+- [X] T059 [US2] Write the advanced content for chapters 1–4 in `site/index.html`
   (`data-model.md: Chapter.advancedContent`):
   - the input as a vector x ∈ ℝ⁷⁸⁴;
   - the neuron as `z = w·x + b` and `a = σ(z)`;
   - the layer in matrix form `W1 (H×784)` with every shape stated, and every symbol defined in
     MathML (FR-011).
-- [ ] T060 [US2] Write the advanced content for chapters 5–9 in `site/index.html`:
+- [X] T060 [US2] Write the advanced content for chapters 5–9 in `site/index.html`:
   - the forward-pass equations;
   - the derivation of softmax and cross-entropy, including why the output gradient is `p − y`;
   - gradient descent `θ ← θ − η∇L`;
   - the full chain-rule derivation of `dW2`, `db2`, `delta1`, `dW1` and `db1`, with shapes;
   - batch averaging;
   - Xavier initialization and why it is used (FR-011).
-- [ ] T061 [US2] Write the advanced content for chapters 10–13 in `site/index.html`:
+- [X] T061 [US2] Write the advanced content for chapters 10–13 in `site/index.html`:
   - mini-batch SGD as pseudocode in prose;
   - the epoch and shuffling loop;
   - the train/test split and generalization;
   - why ReLU, MSE and momentum are alternatives (spec Assumptions).
-- [ ] T062 [US2] Add advanced definitions, written in MathML where useful, to the glossary
+- [X] T062 [US2] Add advanced definitions, written in MathML where useful, to the glossary
   entries in `site/index.html` (`data-model.md: Glossary Term.advancedDefinition`).
-- [ ] T063 [US2] Extend `site/js/ui/worked-example.js` for the advanced view:
+- [X] T063 [US2] Extend `site/js/ui/worked-example.js` for the advanced view:
   - on `viewchange`, show the general formula, then the same formula with the actual numbers
     substituted (built with `mathml.js`), at 6 significant digits (US2 scenario 3);
   - otherwise keep the beginner wording.
-- [ ] T064 [US2] Add the live gradient-check demo to the advanced `backpropagation` content,
+- [X] T064 [US2] Add the live gradient-check demo to the advanced `backpropagation` content,
   rendered from `site/js/ui/figures.js`. For a weight the reader selects, show the analytic
   gradient, the numerical estimate `(L(θ+ε) − L(θ−ε))/2ε` and their relative error, using
   `checkGradient` (FR-011, last bullet).
@@ -512,7 +512,7 @@ several parameters, and recompute their updates by hand from the displayed value
 
 ### Tests for User Story 3 (write first, confirm they fail)
 
-- [ ] T065 [P] [US3] Write `tests/unit/inspector-state.test.js`, covering the
+- [X] T065 [P] [US3] Write `tests/unit/inspector-state.test.js`, covering the
   [inspector phase state machine](data-model.md#inspector-phase-state-machine):
   - the phase order is `input` → `hidden-forward` → `output-forward` → `loss` → `output-backward`
     → `hidden-backward` → `update` → `compare`;
@@ -522,7 +522,7 @@ several parameters, and recompute their updates by hand from the displayed value
   - `compare` reports both the old and new `p` and `loss` (`data-model.md: Learning Step.p`,
     `Learning Step.loss`);
   - choosing a new input resets the machine to `input`.
-- [ ] T066 [P] [US3] Write `tests/e2e/inspector.spec.js`:
+- [X] T066 [P] [US3] Write `tests/e2e/inspector.spec.js`:
   - step through all phases with `inspector-next` and `inspector-prev`, and again with
     <kbd>←</kbd>/<kbd>→</kbd> while the inspector has focus;
   - in miniature mode, all 63 `inspector-param-*` elements are visible;
@@ -535,7 +535,7 @@ several parameters, and recompute their updates by hand from the displayed value
 
 ### Implementation for User Story 3
 
-- [ ] T067 [US3] Implement `site/js/ui/inspector-state.js`, a pure state machine with no page
+- [X] T067 [US3] Implement `site/js/ui/inspector-state.js`, a pure state machine with no page
   access:
   - `createInspector(net, x, target, learningRate)` computes a `learningStep` once
     (`data-model.md: Learning Step.x`, `Learning Step.target`, `Learning Step.learningRate`);
@@ -545,7 +545,7 @@ several parameters, and recompute their updates by hand from the displayed value
     (`delta` and the activation it multiplies), the gradient, η, the after value and the
     calculation steps (FR-015);
   - afterwards, T065 must pass.
-- [ ] T068 [US3] Implement the miniature mode of `site/js/ui/inspector.js` (depends on T044 and
+- [X] T068 [US3] Implement the miniature mode of `site/js/ui/inspector.js` (depends on T044 and
   T067):
   - input picker: one of the training digits 0, 1 or 7, pooled to 4×4, with its correct label;
   - the network diagram with `labelAll`, plus the W1 (3×16) and W2 (3×3) tables;
@@ -553,26 +553,26 @@ several parameters, and recompute their updates by hand from the displayed value
     element;
   - the current phase is highlighted in the diagram;
   - the explanation of each phase changes with the current view (FR-013, FR-014, FR-016).
-- [ ] T069 [US3] Add the detail panel to `site/js/ui/inspector.js`:
+- [X] T069 [US3] Add the detail panel to `site/js/ui/inspector.js`:
   - `data-testid="inspector-detail"`, filled from `detail()` and formatted with `format.js`, with
     the precision stated;
   - in the advanced view, the update formula is shown with the actual numbers substituted, using
     `mathml.js`, if US2 is present; otherwise it is shown as text (FR-015);
   - the compare panel shows the old and new output, probabilities and loss side by side (FR-017).
-- [ ] T070 [US3] Add the full-size mode to `site/js/ui/inspector.js`:
+- [X] T070 [US3] Add the full-size mode to `site/js/ui/inspector.js`:
   - it works on `cloneNetwork(pretrained)`, so the shared pretrained network is never changed
     (`data-model.md: Network.origin`);
   - the input is any bundled training digit or an injected drawing, with a label the user can set;
   - a hidden-neuron selector; for the selected neuron, show its W1 row, `dW1` row and updated
     W1 row as 28×28 heatmaps drawn with `pixel-image.js`;
   - the W2 and `dW2` values in a table (US3 scenario 5).
-- [ ] T071 [US3] Add keyboard support and screen-reader announcements to
+- [X] T071 [US3] Add keyboard support and screen-reader announcements to
   `site/js/ui/inspector.js`:
   - <kbd>←</kbd>/<kbd>→</kbd> step through phases while the inspector has focus;
   - phase changes and the selected parameter's details are announced in an `aria-live="polite"`
     region (FR-031);
   - the inspector exposes `inspector.loadInput(pixels, label)` so US5 can send a drawing to it.
-- [ ] T072 [US3] Mount the inspector in the `[data-tool="inspector"]` container of the
+- [X] T072 [US3] Mount the inspector in the `[data-tool="inspector"]` container of the
   `backpropagation` chapter through `site/js/main.js`, with a mode switch
   `data-testid="inspector-mode"`. Add its styles to `site/styles/tools.css`.
 
@@ -593,7 +593,7 @@ SC-004, FR-022).
 
 ### Tests for User Story 4 (write first, confirm they fail)
 
-- [ ] T073 [P] [US4] Write `tests/unit/training.test.js`:
+- [X] T073 [P] [US4] Write `tests/unit/training.test.js`:
   - `createSession` rejects any setting outside its allowed range or values with a `RangeError`
     (`data-model.md: Training Session.settings.learningRate`, `Training Session.settings.hidden`,
     `Training Session.settings.batchSize`, `Training Session.settings.epochs`,
@@ -605,7 +605,7 @@ SC-004, FR-022).
   - two runs with the same settings produce bit-identical weights and histories (FR-022);
   - `detectDivergence` triggers for a learning rate of 10 and never triggers for the defaults
     (research R15).
-- [ ] T074 [P] [US4] Write `tests/unit/worker-core.test.js`. Drive the pure command handler with
+- [X] T074 [P] [US4] Write `tests/unit/worker-core.test.js`. Drive the pure command handler with
   the command sequences from [contracts/worker-messages.md](contracts/worker-messages.md) and
   check:
   - the state transitions (`data-model.md: Training Session.state`);
@@ -617,7 +617,7 @@ SC-004, FR-022).
   - `exportNetwork` only works when `finished` (`data-model.md: Training Session.network`);
   - divergence produces a `diverged` event followed by `state: "diverged"`
     (`data-model.md: Training Session.divergence`).
-- [ ] T075 [P] [US4] Write `tests/e2e/lab.spec.js`:
+- [X] T075 [P] [US4] Write `tests/e2e/lab.spec.js`:
   - `lab-state` goes through start → `running` → pause → `paused` → step (exactly one more step)
     → reset → `idle`;
   - the setting controls are disabled unless the state is idle;
@@ -629,7 +629,7 @@ SC-004, FR-022).
 
 ### Implementation for User Story 4
 
-- [ ] T076 [US4] Implement `site/js/nn/training.js` (contracts/nn-core.md `training.js`):
+- [X] T076 [US4] Implement `site/js/nn/training.js` (contracts/nn-core.md `training.js`):
   - `createSession` validates every setting and applies its default
     (`data-model.md: Training Session.settings.learningRate`, `Training Session.settings.hidden`,
     `Training Session.settings.batchSize`, `Training Session.settings.epochs`,
@@ -639,7 +639,7 @@ SC-004, FR-022).
     `Training Session.stepsDone`, `Training Session.history`);
   - `detectDivergence` implements research R15 (`data-model.md: Training Session.divergence`);
   - afterwards, T073 must pass.
-- [ ] T077 [US4] Implement `site/js/training/worker-core.js`, a pure command handler:
+- [X] T077 [US4] Implement `site/js/training/worker-core.js`, a pure command handler:
   - `createWorkerCore(post)` implements every command and event in
     [contracts/worker-messages.md](contracts/worker-messages.md);
   - it follows the Training Session state machine (`data-model.md: Training Session.state`);
@@ -647,30 +647,30 @@ SC-004, FR-022).
     most every 200 ms and always after a step;
   - the speed setting controls the delay between batches (`data-model.md: Training Session.settings.speed`);
   - afterwards, T074 must pass.
-- [ ] T078 [US4] Implement `site/js/training/worker.js`, a thin module-worker wrapper: it connects
+- [X] T078 [US4] Implement `site/js/training/worker.js`, a thin module-worker wrapper: it connects
   the worker's `message` events and `postMessage` to `worker-core.js`, using transferable
   ArrayBuffers for the dataset copies and the exported network.
-- [ ] T079 [P] [US4] Implement `site/js/ui/charts.js`: `renderLineChart(svg, series, { yLabel,
+- [X] T079 [P] [US4] Implement `site/js/ui/charts.js`: `renderLineChart(svg, series, { yLabel,
   yRange })` draws a line chart in SVG with `<title>` and `<desc>`, plus a table alternative that
   can be expanded (research R11, FR-031).
-- [ ] T080 [US4] Implement the lab controls and status in `site/js/ui/lab.js`:
+- [X] T080 [US4] Implement the lab controls and status in `site/js/ui/lab.js`:
   - native inputs `lab-lr` (logarithmic slider), `lab-hidden`, `lab-batch`, `lab-epochs`,
     `lab-seed` and `lab-speed`, with labelled ranges and defaults from data-model.md;
   - the buttons `lab-start`, `lab-pause`, `lab-step` and `lab-reset`;
   - `lab-state` mirrors the state events from the worker;
   - the setting controls are disabled unless the state is idle (FR-018, FR-019).
-- [ ] T081 [US4] Add the live visuals to `site/js/ui/lab.js`:
+- [X] T081 [US4] Add the live visuals to `site/js/ui/lab.js`:
   - `lab-loss-chart` and `lab-accuracy-chart` drawn with `charts.js`;
   - `lab-weights`, one 28×28 heatmap per hidden neuron, drawn with `pixel-image.js`;
   - `lab-samples`, 16 fixed test digits marked correct or incorrect;
   - an `aria-live` summary of the current epoch, loss and accuracy (FR-020).
-- [ ] T082 [US4] Add the divergence panel `lab-divergence` to `site/js/ui/lab.js`:
+- [X] T082 [US4] Add the divergence panel `lab-divergence` to `site/js/ui/lab.js`:
   - it explains the problem in the wording of the current view and offers a reset (FR-021);
   - if the reader leaves the `training-loop` chapter while training runs, send `pause` (spec edge
     case);
   - when the session is `finished`, request `exportNetwork` and make the result available as the
     lab network (`data-model.md: Network.origin` `"lab"`) for US5.
-- [ ] T083 [US4] Mount the lab in the `[data-tool="lab"]` container of `training-loop` through
+- [X] T083 [US4] Mount the lab in the `[data-tool="lab"]` container of `training-loop` through
   `site/js/main.js`, replacing the placeholder from T049:
   - create the training worker at startup, not when the chapter opens, and register it with
     `registerPreload` so the offline-ready status waits for it (research R22);
@@ -694,14 +694,14 @@ are correct, and each answer appears within 1 s (spec US5, SC-006).
 
 ### Tests for User Story 5 (write first, confirm they fail)
 
-- [ ] T084 [P] [US5] Write `tests/unit/preprocess.test.js`:
+- [X] T084 [P] [US5] Write `tests/unit/preprocess.test.js`:
   - for synthetic stroke rasters, the result's centre of mass is within 1 pixel of the centre of
     the 28×28 grid, and the ink's bounding box fits in 20×20
     (`data-model.md: User Drawing.stages`);
   - an empty raster is reported as empty (`data-model.md: User Drawing.isEmpty`);
   - every output value is between 0 and 1 and there are exactly 784
     (`data-model.md: User Drawing.pixels`).
-- [ ] T085 [P] [US5] Write `tests/e2e/draw.spec.js`:
+- [X] T085 [P] [US5] Write `tests/e2e/draw.spec.js`:
   - draw a synthetic "1" on `draw-canvas` with simulated pointer input;
   - `draw-probabilities` shows 10 values that sum to 1 within 1 s;
   - `draw-stages` shows three images;
@@ -717,34 +717,34 @@ are correct, and each answer appears within 1 s (spec US5, SC-006).
 
 ### Implementation for User Story 5
 
-- [ ] T086 [US5] Add `normalizeDrawing(raster280)` to `site/js/data/preprocess.js` (research R7):
+- [X] T086 [US5] Add `normalizeDrawing(raster280)` to `site/js/data/preprocess.js` (research R7):
   - crop to the ink's bounding box, scale it to fit 20×20 keeping the aspect ratio with area
     averaging, and centre it by centre of mass in a 28×28 grid;
   - return `{ stages: { cropped, scaled20, centered28 }, pixels, isEmpty }`
     (`data-model.md: User Drawing.stages`, `User Drawing.pixels`, `User Drawing.isEmpty`);
   - afterwards, T084 must pass.
-- [ ] T087 [US5] Implement the drawing area in `site/js/ui/draw.js`:
+- [X] T087 [US5] Implement the drawing area in `site/js/ui/draw.js`:
   - a 280×280 `draw-canvas` that uses Pointer Events for mouse, touch and pen, with
     `touch-action: none` and a thick round brush;
   - a `draw-clear` button;
   - the drawing stays in memory and is never stored or sent (`data-model.md: User Drawing.strokes`;
     FR-024, FR-030);
   - an alternative for keyboard and screen-reader users: buttons that load sample digits.
-- [ ] T088 [US5] Add the drawing results to `site/js/ui/draw.js`:
+- [X] T088 [US5] Add the drawing results to `site/js/ui/draw.js`:
   - when a stroke ends, run `normalizeDrawing` and show `draw-stages`;
   - `draw-probabilities` lists all 10 digits as bars with their numbers;
   - hidden-layer activations are shown with `pixel-image.js`;
   - when the drawing is empty or the network is not confident, show the uncertainty note
     (FR-025, FR-026, US5 scenario 3).
-- [ ] T089 [US5] Add `draw-network-select` to `site/js/ui/draw.js`. It offers the pretrained
+- [X] T089 [US5] Add `draw-network-select` to `site/js/ui/draw.js`. It offers the pretrained
   network and, when US4 has a finished session, the lab network (`data-model.md: Network.origin`;
   FR-027). The lab option is hidden if there is no lab network.
-- [ ] T090 [US5] Add `draw-label` and `draw-send-to-inspector` to `site/js/ui/draw.js`:
+- [X] T090 [US5] Add `draw-label` and `draw-send-to-inspector` to `site/js/ui/draw.js`:
   - the label must be chosen before sending (`data-model.md: User Drawing.assignedLabel`);
   - sending calls `inspector.loadInput(pixels, label)` in full-size mode and navigates to
     `#/backpropagation` (US5 scenario 4);
   - the button is hidden if the inspector (US3) is not present.
-- [ ] T091 [US5] Mount the draw tool in the `[data-tool="draw"]` container of `try-it` through
+- [X] T091 [US5] Mount the draw tool in the `[data-tool="draw"]` container of `try-it` through
   `site/js/main.js`, replacing the placeholder from T049. Add its styles to
   `site/styles/tools.css`.
 
@@ -757,39 +757,39 @@ are correct, and each answer appears within 1 s (spec US5, SC-006).
 **Purpose**: Accessibility, performance and documentation across the whole tutorial, plus the
 final validation.
 
-- [ ] T092 [P] Write `tests/e2e/a11y.spec.js`:
+- [X] T092 [P] Write `tests/e2e/a11y.spec.js`:
   - the whole tutorial can be completed with the keyboard only (<kbd>Tab</kbd>/<kbd>Enter</kbd>/<kbd>Space</kbd>/arrow keys);
   - the landmarks are present, and each chapter has one `<h2>` with no skipped heading levels;
   - every canvas and SVG has an accessible name;
   - with `reducedMotion: "reduce"` emulated, no CSS transitions or animations run (FR-031,
     FR-032).
-- [ ] T093 [P] Write `tests/e2e/offline.spec.js` (SC-007, FR-029, FR-030):
+- [X] T093 [P] Write `tests/e2e/offline.spec.js` (SC-007, FR-029, FR-030):
   - wait until `[data-testid="offline-ready"]` reports ready, then switch the browser context
     offline with `context.setOffline(true)`;
   - step the inspector, run one lab step, draw a digit and switch views: all of them must work;
   - record every network request after the ready state: there must be none.
-- [ ] T094 Fix every failure found by T092 and T093 in `site/index.html`, `site/styles/*.css` and
+- [X] T094 Fix every failure found by T092 and T093 in `site/index.html`, `site/styles/*.css` and
   `site/js/ui/*.js`.
-- [ ] T095 [P] Responsive pass for a 360 px wide viewport in `site/styles/base.css` and
+- [X] T095 [P] Responsive pass for a 360 px wide viewport in `site/styles/base.css` and
   `site/styles/tools.css`:
   - no horizontal scrolling;
   - large diagrams can be panned or are simplified;
   - the inspector tables scroll inside their own container (FR-033).
-- [ ] T096 [P] Performance pass in `site/js/main.js`:
+- [X] T096 [P] Performance pass in `site/js/main.js`:
   - the start page loads no data;
   - the dataset is fetched after the first paint;
   - check the total download size is about 3 MB or less, and that the start page is readable in
     under 3 s with Fast 4G throttling (SC-007).
-- [ ] T097 [P] Review JSDoc in every file under `site/js/` against Constitution Principle III:
+- [X] T097 [P] Review JSDoc in every file under `site/js/` against Constitution Principle III:
   - every exported function documents its inputs, outputs, array shapes and the formula it
     implements;
   - rename unclear identifiers.
-- [ ] T098 [P] Complete `README.md`:
+- [X] T098 [P] Complete `README.md`:
   - setup, run, test and data-rebuild instructions;
   - a description of the project structure;
   - license notes for the code (MIT) and data (CC BY-SA 3.0);
   - deploying `site/` to GitHub Pages.
-- [ ] T099 Run every quality gate: `npm run format:check`, `npm run lint`, `npm test`,
+- [X] T099 Run every quality gate: `npm run format:check`, `npm run lint`, `npm test`,
   `npm run test:e2e` and `npm audit`. Fix all findings.
 - [ ] T100 Run the manual checks in [quickstart.md](quickstart.md#validation-scenarios) and record
   the results in `specs/001-neural-net-tutorial/checklists/validation.md`. The checks are:
@@ -908,3 +908,61 @@ Each increment is tested and can be deployed on its own, without breaking the ea
 - Generated data (`site/data/*`) is committed. Raw MNIST downloads (`mnist-raw/`) are not.
 - Do not add a dependency that is not in plan.md without updating plan.md → Complexity Tracking
   (Principle I).
+
+---
+
+## Phase 9: Convergence
+
+- [X] T101 CRITICAL: Declare the development tools with `npm install --save-dev --save-exact eslint
+  @eslint/js prettier @playwright/test` and commit the generated `package-lock.json`. Today
+  `package.json` has no `devDependencies` and there is no lockfile, so `npm ci` (README setup, CI
+  step 1) fails and `eslint.config.js` / `playwright.config.js` cannot resolve their imports, per
+  Constitution I, Constitution II, Constitution: Workflow gates, T002 (missing)
+- [X] T102 CRITICAL: Replace the synthetic stand-in data in `site/data/` with the real MNIST subset.
+  Put the four official MNIST IDX `.gz` files in `./mnist-raw/`, run
+  `npm run data:prepare -- --input ./mnist-raw` and keep the regenerated `*.u8.gz` files and
+  `manifest.json`. The current files are byte-identical to `.scratch/data-out`, built from
+  `.scratch/mnist-synthetic` (noise bars, labels cycling 0–9), while the start page, footer,
+  README and `LICENSE-DATA.md` credit them as MNIST. `tests/unit/data.test.js` must pass
+  afterwards, per FR-028, FR-004, Constitution IV, T024 (contradicts)
+- [X] T103 CRITICAL: Retrain the ready-trained network with the research R6 settings on the real data
+  from T102: `npm run data:pretrain -- --input ./mnist-raw` with the default 15 epochs on all
+  60,000 official training images. `manifest.pretrained.training` must then record 60000 examples
+  and 15 epochs (now 12000 and 2), and `testAccuracy` must be at least 0.95 (now 0.5475), so that
+  `tests/unit/pretrained.test.js` passes. If it stays below 0.95, tune the epochs and record the
+  change in research.md R6, per SC-004, Constitution IV, T027 (contradicts)
+- [X] T104 CRITICAL: Make the lab detect divergence at the maximum learning rate. The unit test "the
+  largest learning rate, 10, diverges with the default settings" in `tests/unit/training.test.js`
+  fails today (the session stays `ongoing`). After T102, run it again; if the research R15 rule
+  still does not trigger at η = 10 with the default settings on the real data, adjust
+  `DIVERGENCE_RULE` / `detectDivergence` in `site/js/nn/training.js` so it does while the default
+  settings still never trigger it, record the change in research.md R15, and confirm that
+  `tests/e2e/lab.spec.js` shows `lab-divergence` for η = 10, per US4/AC3, FR-021,
+  Constitution IV (partial)
+- [X] T105 CRITICAL: Run every remaining quality gate after T101–T104 and fix all findings:
+  `npm run format` and then `npm run format:check` (Prettier has never run; more than 850 lines in
+  at least 30 files exceed `printWidth` 100, e.g. 11 in `site/js/main.js`), `npm run lint` with
+  0 errors, `npm run test:e2e` in Chromium, Firefox and WebKit (the end-to-end suite cannot run
+  without `@playwright/test`), and `npm audit --audit-level=high`, per Constitution: Workflow
+  gates, Constitution IV, SC-009, T099 (partial)
+- [X] T106 Re-validate the data-dependent learning targets on the real MNIST data from T102: the
+  miniature 16-3-3 network on the digits 0, 1 and 7 must reach at least 85% in
+  `tests/unit/mini-network.test.js` (if not, apply the 7×7 fallback from research R4 and update
+  data-model.md, `site/js/data/preprocess.js`, the inspector tables and the worked example), and
+  the default lab settings must reach at least 90% in `tests/unit/training.test.js`. Both pass
+  today only on the synthetic stand-in, per plan: R4 miniature network, SC-004, T039 (partial)
+- [ ] T107 Perform the manual validation scenarios from quickstart.md on the real data and record the
+  results in `specs/001-neural-net-tutorial/checklists/validation.md` (the file does not exist):
+  beginner reading time (SC-001), 20 updates recomputed by hand (SC-005), drawing 0–9 with at
+  least 8 of 10 correct within 1 s (SC-006), Lighthouse accessibility and contrast on 3 chapters
+  (SC-008), the lab's time to 90% at "fast" speed (SC-004), the Fast 4G load time (SC-007) and
+  the 360 px phone check (FR-033), per T100 (missing)
+- [X] T108 Show the "interactive parts need a current browser" notice in browsers without ES module
+  support. The `<script nomodule>` in `site/index.html` reveals every chapter but shows no notice,
+  because the existing notice sits in `<noscript>`, which those browsers skip, per spec Edge
+  Cases: interactive features unavailable in the browser (partial)
+- [X] T109 Review and justify the helper modules `site/js/ui/dom.js` (element builders, number spans,
+  view-change listener) and `site/js/ui/formulas.js` (shared MathML update formulas), which
+  neither plan.md → Project Structure nor tasks.md's list of added files names: record them in
+  plan.md (and in Complexity Tracking if they count as an extra abstraction) or fold them into
+  their callers, per Constitution V, plan: Project Structure (unrequested)
