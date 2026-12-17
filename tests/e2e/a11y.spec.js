@@ -10,17 +10,23 @@ const activeSection = (page) => page.locator("main > section.is-active");
 /**
  * Presses Tab until the element matching `selector` has focus, so a test only reaches controls
  * the way a keyboard user would. Fails after `limit` presses.
+ *
+ * In WebKit, plain Tab skips links, as Safari does unless "Press Tab to highlight each item on a
+ * webpage" is turned on; Safari keyboard users press Option+Tab to reach every item instead.
+ * Playwright has no setting for this, so in WebKit the helper presses Alt+Tab (Option+Tab),
+ * which visits the same elements in the same order as Tab does in Chromium and Firefox.
  */
 async function tabTo(page, selector, limit = 400) {
+  const key = page.context().browser()?.browserType().name() === "webkit" ? "Alt+Tab" : "Tab";
   for (let i = 0; i < limit; i++) {
     const focused = await page.evaluate(
       (s) => document.activeElement?.matches(s) ?? false,
       selector,
     );
     if (focused) return;
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(key);
   }
-  throw new Error(`Could not reach ${selector} with the Tab key`);
+  throw new Error(`Could not reach ${selector} with the ${key} key`);
 }
 
 test("the page has the expected landmarks", async ({ page }) => {
