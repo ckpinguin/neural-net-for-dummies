@@ -169,16 +169,28 @@
             <h3 id="the-task-formally">The task, formally</h3>
             <p>
               This is <em>supervised classification</em>. Each example is a pair
-              <math><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo></math
+              <math
+                ><mrow
+                  ><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >: an input vector
               <math
-                ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
-                ><msup><mo>]</mo><mn>784</mn></msup></math
+                ><mi>x</mi><mo>∈</mo
+                ><msup
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                    ><mo stretchy="false">]</mo></mrow
+                  ><mn>784</mn></msup
+                ></math
               >
               and the index
               <math
-                ><mi>t</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo
-                ><mo>,</mo><mn>9</mn><mo>}</mo></math
+                ><mi>t</mi><mo>∈</mo
+                ><mrow
+                  ><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo
+                  ><mo>,</mo><mn>9</mn><mo stretchy="false">}</mo></mrow
+                ></math
               >
               of the correct class. The network is a function
               <math
@@ -188,7 +200,7 @@
               of probabilities
               <math
                 ><mi>p</mi><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub
-                ><mo>(</mo><mi>x</mi><mo>)</mo></math
+                ><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math
               >
               with
               <math
@@ -206,18 +218,30 @@
             <div class="math-block">
               <math display="block"
                 ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
+                ><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
                 ><munderover
                   ><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow
                   ><mi>M</mi></munderover
-                ><mi>L</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub
-                ><mo>(</mo
-                ><msup
-                  ><mi>x</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>,</mo
-                ><msup
-                  ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-                ><mo>)</mo></math
+                ><mi>L</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo><msub><mi>f</mi><mi>θ</mi></msub
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>x</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mo>,</mo
+                  ><msup
+                    ><mi>t</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >
             </div>
             <p>
@@ -282,12 +306,18 @@
                   <th scope="row">
                     <math
                       ><msup
-                        ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ><mi>W</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
                       ></math
                     >,
                     <math
                       ><msup
-                        ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                        ><mi>b</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
                       ></math
                     >
                   </th>
@@ -299,12 +329,18 @@
                   <th scope="row">
                     <math
                       ><msup
-                        ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                        ><mi>W</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
                       ></math
                     >,
                     <math
                       ><msup
-                        ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                        ><mi>b</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
                       ></math
                     >
                   </th>
@@ -395,13 +431,22 @@
               <math
                 ><msub
                   ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
-                ><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
-                ><mo>}</mo></math
+                ><mo>∈</mo
+                ><mrow
+                  ><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
+                  ><mo stretchy="false">}</mo></mrow
+                ></math
               >
               for row <math><mi>r</mi></math> and column <math><mi>c</mi></math
               >, both counted from 0. In MNIST the background is 0 and full ink is 255. Reading the
               rows one after another and scaling to
-              <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math> gives the input vector
+              <math
+                ><mrow
+                  ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                  ><mo stretchy="false">]</mo></mrow
+                ></math
+              >
+              gives the input vector
             </p>
             <div class="math-block">
               <math display="block"
@@ -413,8 +458,12 @@
                   ><msub
                     ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
                   ><mn>255</mn></mfrac
-                ><mo>,</mo><mspace width="2em"></mspace><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn
-                ><mo>,</mo><mn>1</mn><msup><mo>]</mo><mi>N</mi></msup
+                ><mo>,</mo><mspace width="2em"></mspace><mi>x</mi><mo>∈</mo
+                ><msup
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                    ><mo stretchy="false">]</mo></mrow
+                  ><mi>N</mi></msup
                 ><mo>⊂</mo><msup><mi>ℝ</mi><mi>N</mi></msup
                 ><mo>,</mo><mspace width="1em"></mspace><mi>N</mi><mo>=</mo><mn>784</mn
                 ><mo>.</mo></math
@@ -442,8 +491,10 @@
                   ><mi>x</mi
                   ><mrow><mn>28</mn><mi>r</mi><mo>+</mo><mi>c</mi><mo>+</mo><mn>1</mn></mrow></msub
                 ><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>,</mo><mi>C</mi><mo>∈</mo
-                ><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn
-                ><mo>}</mo><mo>.</mo></math
+                ><mrow
+                  ><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn
+                  ><mo>,</mo><mn>3</mn><mo stretchy="false">}</mo></mrow
+                ><mo>.</mo></math
               >
             </div>
           </div>
@@ -507,8 +558,9 @@
                 ><msub><mi>w</mi><mi>i</mi></msub
                 ><msub><mi>x</mi><mi>i</mi></msub
                 ><mo>+</mo><mi>b</mi><mo>=</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi
-                ><mo>,</mo><mspace width="2em"></mspace><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo
-                ><mi>z</mi><mo>)</mo><mo>=</mo
+                ><mo>,</mo><mspace width="2em"></mspace><mi>a</mi><mo>=</mo><mi>σ</mi
+                ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo
                 ><mfrac
                   ><mn>1</mn
                   ><mrow
@@ -522,32 +574,57 @@
             </div>
             <p>
               The sigmoid maps <math><mi>ℝ</mi></math> onto the interval
-              <math><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></math
-              >, with
-              <math><mi>σ</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0.5</mn></math> and
               <math
-                ><mi>σ</mi><mo>(</mo><mo>−</mo><mi>z</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo
-                ><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
+              >, with
+              <math
+                ><mi>σ</mi
+                ><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo><mn>0.5</mn></math
+              >
+              and
+              <math
+                ><mi>σ</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo><mo>−</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo><mn>1</mn><mo>−</mo><mi>σ</mi
+                ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math
               >. Its derivative can be written with its own output, which is the form
               backpropagation uses:
             </p>
             <div class="math-block">
               <math display="block"
                 ><msup><mi>σ</mi><mo>′</mo></msup
-                ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo
+                ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo
                 ><mfrac
                   ><msup
                     ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
                   ><mrow
-                    ><mo>(</mo><mn>1</mn><mo>+</mo
                     ><msup
-                      ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
-                    ><msup><mo>)</mo><mn>2</mn></msup></mrow
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo
+                        ><msup
+                          ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+                        ><mo stretchy="false">)</mo></mrow
+                      ><mn>2</mn></msup
+                    ></mrow
                   ></mfrac
-                ><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mspace width="0.17em"></mspace
-                ><mo>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo
-                ><mo>=</mo><mi>a</mi><mspace width="0.17em"></mspace><mo>(</mo><mn>1</mn><mo>−</mo
-                ><mi>a</mi><mo>)</mo><mo>.</mo></math
+                ><mo>=</mo><mi>σ</mi
+                ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                ><mspace width="0.17em"></mspace
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi
+                  ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo><mi>a</mi><mspace width="0.17em"></mspace
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>.</mo></math
               >
             </div>
             <p>
@@ -555,13 +632,19 @@
               <math
                 ><mfrac><mn>1</mn><mn>4</mn></mfrac></math
               >, at <math><mi>z</mi><mo>=</mo><mn>0</mn></math
-              >, and close to 0 when <math><mo>|</mo><mi>z</mi><mo>|</mo></math> is large: a
-              saturated neuron passes almost no gradient back. Geometrically, the neuron splits the
-              input space along the hyperplane
+              >, and close to 0 when
+              <math
+                ><mrow><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo></mrow></math
+              >
+              is large: a saturated neuron passes almost no gradient back. Geometrically, the neuron
+              splits the input space along the hyperplane
               <math><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></math
               >, with <math><mi>a</mi><mo>&gt;</mo><mn>0.5</mn></math> on one side and
               <math><mi>a</mi><mo>&lt;</mo><mn>0.5</mn></math> on the other; the length
-              <math><mo>‖</mo><mi>w</mi><mo>‖</mo></math> sets how sharp the transition is.
+              <math
+                ><mrow><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow></math
+              >
+              sets how sharp the transition is.
             </p>
           </div>
           <aside class="callout v-beginner">
@@ -656,37 +739,70 @@
               matrix
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >, the whole network computes
             </p>
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>z</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mi>x</mi><mo>+</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>=</mo><mi>σ</mi><mo>(</mo
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mo>=</mo><mi>σ</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mi>z</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>,</mo><mspace width="2em"></mspace
-                ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>z</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>+</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo></math
               >
             </div>
@@ -718,7 +834,10 @@
                     <td>
                       <math
                         ><msup
-                          ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                          ><mi>W</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >
                     </td>
@@ -727,7 +846,9 @@
                       <math
                         ><msubsup
                           ><mi>W</mi><mrow><mi>j</mi><mi>i</mi></mrow
-                          ><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                          ></msubsup
                         ></math
                       >
                       connects input <math><mi>i</mi></math> to hidden neuron
@@ -742,17 +863,26 @@
                     <td>
                       <math
                         ><msup
-                          ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                          ><mi>b</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >,
                       <math
                         ><msup
-                          ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                          ><mi>z</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >,
                       <math
                         ><msup
-                          ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                          ><mi>a</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >
                     </td>
@@ -766,7 +896,10 @@
                     <td>
                       <math
                         ><msup
-                          ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                          ><mi>W</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >
                     </td>
@@ -775,7 +908,9 @@
                       <math
                         ><msubsup
                           ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                          ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                          ></msubsup
                         ></math
                       >
                       connects hidden neuron <math><mi>j</mi></math> to output
@@ -790,12 +925,18 @@
                     <td>
                       <math
                         ><msup
-                          ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                          ><mi>b</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >,
                       <math
                         ><msup
-                          ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                          ><mi>z</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
                         ></math
                       >, <math><mi>p</mi></math>
                     </td>
@@ -811,8 +952,15 @@
             <p>
               The number of parameters is
               <math
-                ><mi>H</mi><mo>(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>K</mi
-                ><mo>(</mo><mi>H</mi><mo>+</mo><mn>1</mn><mo>)</mo></math
+                ><mi>H</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mn>1</mn
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>+</mo><mi>K</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo><mi>H</mi><mo>+</mo><mn>1</mn
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >: 25,450 for <math><mi>N</mi><mo>=</mo><mn>784</mn></math
               >, <math><mi>H</mi><mo>=</mo><mn>32</mn></math
               >, <math><mi>K</mi><mo>=</mo><mn>10</mn></math
@@ -829,33 +977,62 @@
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><mo>(</mo
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mi>x</mi><mo>+</mo
+                  ><msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>+</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mi>x</mi><mo>+</mo
-                ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>+</mo
-                ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo><msup><mi>W</mi><mo>′</mo></msup
                 ><mi>x</mi><mo>+</mo><msup><mi>b</mi><mo>′</mo></msup
                 ><mo>,</mo><mspace width="2em"></mspace><msup><mi>W</mi><mo>′</mo></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo><mspace width="1em"></mspace><msup><mi>b</mi><mo>′</mo></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>+</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo></math
               >
             </div>
@@ -930,35 +1107,70 @@
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>z</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mi>x</mi><mo>+</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo><mspace width="1em"></mspace
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>=</mo><mi>σ</mi><mo>(</mo
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mo>=</mo><mi>σ</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mi>z</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo><mspace width="1em"></mspace
                 ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>,</mo><mspace width="1em"></mspace
-                ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>z</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>+</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo><mspace width="1em"></mspace><mi>p</mi><mo>=</mo><mi>softmax</mi
-                ><mo>(</mo
-                ><msup
-                  ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>,</mo></math
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mi>z</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo></math
               >
             </div>
             <p>with the softmax</p>
@@ -970,7 +1182,10 @@
                   ><msup
                     ><mi>e</mi
                     ><msubsup
-                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></msup
                   ><mrow
                     ><munderover
@@ -979,7 +1194,10 @@
                     ><msup
                       ><mi>e</mi
                       ><msubsup
-                        ><mi>z</mi><mi>m</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                        ><mi>z</mi><mi>m</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                        ></msubsup
                       ></msup
                     ></mrow
                   ></mfrac
@@ -999,7 +1217,10 @@
                 ><msub><mi>max</mi><mi>m</mi></msub
                 ><mspace width="0.17em"></mspace
                 ><msubsup
-                  ><mi>z</mi><mi>m</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>z</mi><mi>m</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >
               from every score before taking exponentials; that keeps
@@ -1016,7 +1237,10 @@
               for the full network: almost all of it in
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mi>x</mi></math
               >.
             </p>
@@ -1104,12 +1328,14 @@
             <p>
               using the natural logarithm. (The code evaluates
               <math
-                ><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace><mi>max</mi><mo>(</mo
-                ><msub><mi>p</mi><mi>t</mi></msub
-                ><mo>,</mo
-                ><msup
-                  ><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup
-                ><mo>)</mo></math
+                ><mo>−</mo><mi>log</mi><mspace width="0.17em"></mspace><mi>max</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo><msub><mi>p</mi><mi>t</mi></msub
+                  ><mo>,</mo
+                  ><msup
+                    ><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >, so a probability that rounds to 0 gives a large but finite loss.) Its derivative
               with respect to the probabilities is
               <math
@@ -1127,15 +1353,26 @@
                     ><mi>∂</mi><msub><mi>z</mi><mi>j</mi></msub></mrow
                   ></mfrac
                 ><mo>=</mo><msub><mi>p</mi><mi>k</mi></msub
-                ><mo>(</mo><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo><mo>−</mo
-                ><msub><mi>p</mi><mi>j</mi></msub
-                ><mo>)</mo><mo>,</mo></math
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mi>k</mi><mo>=</mo><mi>j</mi
+                    ><mo stretchy="false">]</mo></mrow
+                  ><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo></math
               >
             </div>
             <p>
-              where <math><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo></math> is 1 if
-              <math><mi>k</mi><mo>=</mo><mi>j</mi></math> and 0 otherwise. The chain rule combines
-              them:
+              where
+              <math
+                ><mrow
+                  ><mo stretchy="false">[</mo><mi>k</mi><mo>=</mo><mi>j</mi
+                  ><mo stretchy="false">]</mo></mrow
+                ></math
+              >
+              is 1 if <math><mi>k</mi><mo>=</mo><mi>j</mi></math> and 0 otherwise. The chain rule
+              combines them:
             </p>
             <div class="math-block">
               <math display="block"
@@ -1161,9 +1398,14 @@
                   ><msub><mi>y</mi><mi>k</mi></msub
                   ><msub><mi>p</mi><mi>k</mi></msub></mfrac
                 ><mspace width="0.17em"></mspace><msub><mi>p</mi><mi>k</mi></msub
-                ><mo>(</mo><mo>[</mo><mi>k</mi><mo>=</mo><mi>j</mi><mo>]</mo><mo>−</mo
-                ><msub><mi>p</mi><mi>j</mi></msub
-                ><mo>)</mo><mo>=</mo><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mi>k</mi><mo>=</mo><mi>j</mi
+                    ><mo stretchy="false">]</mo></mrow
+                  ><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub
                 ><mo>+</mo><msub><mi>p</mi><mi>j</mi></msub
                 ><munder><mo>∑</mo><mi>k</mi></munder
                 ><msub><mi>y</mi><mi>k</mi></msub
@@ -1183,14 +1425,20 @@
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><mfrac
                   ><mrow><mi>∂</mi><mi>L</mi></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msup
-                      ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                      ><mi>z</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi><mo>.</mo></math
@@ -1209,7 +1457,10 @@
                 ><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
                 ><msub><mo>∑</mo><mi>m</mi></msub
                 ><msup
-                  ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                  ><mi>L</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >. As a reference point, a network that spreads its probability evenly (<math
                 ><msub><mi>p</mi><mi>k</mi></msub
@@ -1308,7 +1559,8 @@
               <math display="block"
                 ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
                 ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>,</mo></math
+                ><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo></math
               >
             </div>
             <p>
@@ -1328,9 +1580,12 @@
             <div class="math-block">
               <math display="block"
                 ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-                ><mo>(</mo><mi>θ</mi><mo>+</mo><mi>Δ</mi><mo>)</mo><mo>≈</mo
-                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-                ><mo>(</mo><mi>θ</mi><mo>)</mo><mo>+</mo><msub><mo>∇</mo><mi>θ</mi></msub
+                ><mrow
+                  ><mo stretchy="false">(</mo><mi>θ</mi><mo>+</mo><mi>Δ</mi
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>≈</mo><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                ><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow
+                ><mo>+</mo><msub><mo>∇</mo><mi>θ</mi></msub
                 ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
                 ><mo>·</mo><mi>Δ</mi><mo>,</mo></math
               >
@@ -1343,9 +1598,14 @@
               >
               lowers this approximation the most, by
               <math
-                ><mi>η</mi><mo>‖</mo><msub><mo>∇</mo><mi>θ</mi></msub
-                ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-                ><msup><mo>‖</mo><mn>2</mn></msup></math
+                ><mi>η</mi
+                ><msup
+                  ><mrow
+                    ><mo stretchy="false">‖</mo><msub><mo>∇</mo><mi>θ</mi></msub
+                    ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
+                    ><mo stretchy="false">‖</mo></mrow
+                  ><mn>2</mn></msup
+                ></math
               >.
             </p>
             <h3 id="choosing-the-learning-rate">Choosing the learning rate</h3>
@@ -1356,9 +1616,13 @@
               >, the loss along one direction behaves like the parabola
               <math
                 ><mfrac><mi>c</mi><mn>2</mn></mfrac
-                ><mo>(</mo><msub><mi>θ</mi><mi>i</mi></msub
-                ><mo>−</mo><msubsup><mi>θ</mi><mi>i</mi><mo>*</mo></msubsup
-                ><msup><mo>)</mo><mn>2</mn></msup></math
+                ><msup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>i</mi></msub
+                    ><mo>−</mo><msubsup><mi>θ</mi><mi>i</mi><mo>*</mo></msubsup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mn>2</mn></msup
+                ></math
               >
               with curvature <math><mi>c</mi></math
               >, and one step multiplies the distance to the minimum by
@@ -1391,7 +1655,10 @@
                   ><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mi>ℬ</mi></mrow></munder
                 ><msub><mo>∇</mo><mi>θ</mi></msub
                 ><msup
-                  ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                  ><mi>L</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo><mspace width="2em"></mspace><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo
                 ><mi>η</mi><mi>g</mi><mo>.</mo></math
               >
@@ -1410,8 +1677,13 @@
             <h3 id="initialization-advanced">Where the descent starts: initialization</h3>
             <p>
               The weights start as random numbers, drawn uniformly from
-              <math><mo>[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi><mo>]</mo></math> with the
-              Xavier (Glorot) limit
+              <math
+                ><mrow
+                  ><mo stretchy="false">[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi
+                  ><mo stretchy="false">]</mo></mrow
+                ></math
+              >
+              with the Xavier (Glorot) limit
             </p>
             <div class="math-block">
               <math display="block"
@@ -1440,22 +1712,30 @@
               <math><mi>ℓ</mi><mo>≈</mo><mn>0.0857</mn></math> for
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               (784 and 32) and <math><mi>ℓ</mi><mo>≈</mo><mn>0.378</mn></math> for
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               (32 and 10). The resulting variance,
               <math
                 ><msup><mi>ℓ</mi><mn>2</mn></msup
-                ><mo>/</mo><mn>3</mn><mo>=</mo><mn>2</mn><mo>/</mo><mo>(</mo
-                ><msub><mi>n</mi><mtext>in</mtext></msub
-                ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
-                ><mo>)</mo></math
+                ><mo>/</mo><mn>3</mn><mo>=</mo><mn>2</mn><mo>/</mo
+                ><mrow
+                  ><mo stretchy="false">(</mo><msub><mi>n</mi><mtext>in</mtext></msub
+                  ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >, keeps the weighted sums in the range where the sigmoid is not saturated, and keeps
               signals and gradients at a similar size from layer to layer. The biases start at 0.
               The randomness is essential: if all weights started equal, every hidden neuron would
@@ -1556,27 +1836,39 @@
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><mfrac
                   ><mrow><mi>∂</mi><mi>L</mi></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msup
-                      ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                      ><mi>z</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
                     ></mrow
                   ></mfrac
                 ><mo>∈</mo><msup><mi>ℝ</mi><mi>K</mi></msup
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><mfrac
                   ><mrow><mi>∂</mi><mi>L</mi></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msup
-                      ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                      ><mi>z</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
                     ></mrow
                   ></mfrac
                 ><mo>∈</mo><msup><mi>ℝ</mi><mi>H</mi></msup
@@ -1587,28 +1879,44 @@
               <strong>Output layer.</strong> From chapter 6,
               <math
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
               >. The score
               <math
                 ><msubsup
-                  ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>z</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub
                 ><msubsup
                   ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>+</mo
                 ><msubsup
-                  ><mi>b</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>b</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >
               is the only quantity that depends on
               <math
                 ><msubsup
                   ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >, so
             </p>
@@ -1620,7 +1928,9 @@
                     ><mi>∂</mi
                     ><msubsup
                       ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                      ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo
@@ -1629,39 +1939,59 @@
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mfrac
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
                       ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                      ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo
                 ><msubsup
-                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>δ</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><mfrac
                   ><mrow><mi>∂</mi><mi>L</mi></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>b</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>b</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo
                 ><msubsup
-                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>δ</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>.</mo></math
               >
             </div>
@@ -1670,29 +2000,51 @@
               <math
                 ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><mo>(</mo
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup></math
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>a</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mi>⊤</mi></msup
+                ></math
               >: the outer product of a <math><mi>K</mi></math
               >-vector and an <math><mi>H</mi></math
               >-vector, a <math><mi>K</mi><mo>×</mo><mi>H</mi></math> matrix with the same shape as
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >. The bias gradient
               <math
                 ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               has shape <math><mi>K</mi></math
@@ -1702,43 +2054,74 @@
               <strong>Hidden layer.</strong> The activation
               <math
                 ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >
               affects the loss through every score
               <math
                 ><msubsup
-                  ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>z</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >, so the chain rule sums over <math><mi>k</mi></math
               >. Then
               <math
                 ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>=</mo><mi>σ</mi><mo>(</mo
-                ><msubsup
-                  ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>)</mo></math
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
+                ><mo>=</mo><mi>σ</mi
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msubsup
+                    ><mi>z</mi><mi>j</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >
               adds the factor
               <math
                 ><msup><mi>σ</mi><mo>′</mo></msup
-                ><mo>(</mo
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msubsup
+                    ><mi>z</mi><mi>j</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>=</mo
                 ><msubsup
-                  ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>)</mo><mo>=</mo
-                ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>(</mo><mn>1</mn><mo>−</mo
-                ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>)</mo></math
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+                  ><msubsup
+                    ><mi>a</mi><mi>j</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><mo stretchy="false">)</mo></mrow
+                ></math
               >:
             </p>
             <div class="math-block">
               <math display="block"
                 ><msubsup
-                  ><mi>δ</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                  ><mi>δ</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>=</mo
                 ><munderover
                   ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
@@ -1748,88 +2131,159 @@
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mfrac
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>z</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>k</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                      ><mi>a</mi><mi>j</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
                 ><mfrac
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                      ><mi>a</mi><mi>j</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msubsup
-                      ><mi>z</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                      ><mi>z</mi><mi>j</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msubsup
                     ></mrow
                   ></mfrac
-                ><mo>=</mo><mo>(</mo
-                ><munderover
-                  ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
-                  ><mi>K</mi></munderover
+                ><mo>=</mo
+                ><mrow
+                  ><mo>(</mo
+                  ><munderover
+                    ><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow
+                    ><mi>K</mi></munderover
+                  ><msubsup
+                    ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><msubsup
+                    ><mi>δ</mi><mi>k</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><mo>)</mo></mrow
                 ><msubsup
-                  ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
-                ><msubsup
-                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
-                ><mo>)</mo
-                ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>(</mo><mn>1</mn><mo>−</mo
-                ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
-                ><mo>)</mo><mo>.</mo></math
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+                  ><msubsup
+                    ><mi>a</mi><mi>j</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msubsup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>.</mo></math
               >
             </div>
             <p>As matrices:</p>
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>=</mo><mo>(</mo><mo>(</mo
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mo>=</mo
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mrow
+                      ><mo stretchy="false">(</mo
+                      ><msup
+                        ><mi>W</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
+                      ><mo stretchy="false">)</mo></mrow
+                    ><mi>⊤</mi></msup
+                  ><msup
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>⊙</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup
-                ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>⊙</mo
-                ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
-                ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mo>)</mo><mo>,</mo></math
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mo>⊙</mo
+                ><mrow
+                  ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+                  ><msup
+                    ><mi>a</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mo>,</mo></math
               >
             </div>
             <p>
               where
               <math
-                ><mo>(</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup></math
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>W</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mi>⊤</mi></msup
+                ></math
               >
               is <math><mi>H</mi><mo>×</mo><mi>K</mi></math
               >, so
               <math
-                ><mo>(</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>W</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mi>⊤</mi></msup
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               has shape <math><mi>H</mi></math
@@ -1837,7 +2291,10 @@
               exactly as in the output layer, with <math><mi>x</mi></math> in place of
               <math
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >:
             </p>
@@ -1848,27 +2305,44 @@
                   ><mrow
                     ><mi>∂</mi
                     ><msup
-                      ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                      ><mi>W</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup><mi>x</mi><mi>⊤</mi></msup
-                ><mspace width="1em"></mspace><mo>(</mo><mi>H</mi><mo>×</mo><mi>N</mi><mo>)</mo
+                ><mspace width="1em"></mspace
+                ><mrow
+                  ><mo stretchy="false">(</mo><mi>H</mi><mo>×</mo><mi>N</mi
+                  ><mo stretchy="false">)</mo></mrow
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><mfrac
                   ><mrow><mi>∂</mi><mi>L</mi></mrow
                   ><mrow
                     ><mi>∂</mi
                     ><msup
-                      ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                      ><mi>b</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
                     ></mrow
                   ></mfrac
                 ><mo>=</mo
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><mspace width="1em"></mspace><mo>(</mo><mi>H</mi><mo>)</mo><mo>.</mo></math
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mspace width="1em"></mspace
+                ><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow
+                ><mo>.</mo></math
               >
             </div>
             <h3 id="why-backwards-is-fast">Why going backwards is fast</h3>
@@ -1876,24 +2350,39 @@
               The backward pass reuses
               <math
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               for all of
               <math
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               and costs about as much as the forward pass:
               <math><mi>K</mi><mi>H</mi></math> multiply-adds for
               <math
-                ><mo>(</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>W</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mi>⊤</mi></msup
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               and <math><mi>K</mi><mi>H</mi><mo>+</mo><mi>H</mi><mi>N</mi></math> for the two outer
@@ -1915,10 +2404,15 @@
                 ><mo>≈</mo
                 ><mfrac
                   ><mrow
-                    ><mi>L</mi><mo>(</mo><msub><mi>θ</mi><mi>i</mi></msub
-                    ><mo>+</mo><mi>ε</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>(</mo
-                    ><msub><mi>θ</mi><mi>i</mi></msub
-                    ><mo>−</mo><mi>ε</mi><mo>)</mo></mrow
+                    ><mi>L</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>i</mi></msub
+                      ><mo>+</mo><mi>ε</mi><mo stretchy="false">)</mo></mrow
+                    ><mo>−</mo><mi>L</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>i</mi></msub
+                      ><mo>−</mo><mi>ε</mi><mo stretchy="false">)</mo></mrow
+                    ></mrow
                   ><mrow><mn>2</mn><mi>ε</mi></mrow></mfrac
                 ><mo>,</mo><mspace width="2em"></mspace><mi>ε</mi><mo>=</mo
                 ><msup
@@ -1936,19 +2430,22 @@
               <math display="block"
                 ><mfrac
                   ><mrow
-                    ><mo>|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
+                    ><mo stretchy="false">|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
                     ><mo>−</mo><msub><mi>g</mi><mtext>numeric</mtext></msub
-                    ><mo>|</mo></mrow
+                    ><mo stretchy="false">|</mo></mrow
                   ><mrow
-                    ><mi>max</mi><mo>(</mo
+                    ><mi>max</mi
                     ><mrow
-                      ><mo>|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
-                      ><mo>|</mo></mrow
-                    ><mo>,</mo
-                    ><mrow
-                      ><mo>|</mo><msub><mi>g</mi><mtext>numeric</mtext></msub
-                      ><mo>|</mo></mrow
-                    ><mo>)</mo></mrow
+                      ><mo stretchy="false">(</mo
+                      ><mrow
+                        ><mo stretchy="false">|</mo><msub><mi>g</mi><mtext>analytic</mtext></msub
+                        ><mo stretchy="false">|</mo></mrow
+                      ><mo>,</mo
+                      ><mrow
+                        ><mo stretchy="false">|</mo><msub><mi>g</mi><mtext>numeric</mtext></msub
+                        ><mo stretchy="false">|</mo></mrow
+                      ><mo stretchy="false">)</mo></mrow
+                    ></mrow
                   ></mfrac
                 ></math
               >
@@ -1987,7 +2484,11 @@
               <p class="v-advanced">
                 The input is the vector <math><mi>x</mi></math> with
                 <span data-fill="input-count"></span> entries in
-                <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math
+                <math
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                    ><mo stretchy="false">]</mo></mrow
+                  ></math
                 >. The correct class is the digit <span data-fill="digit"></span>, used as the
                 one-hot vector <math><mi>y</mi></math
                 >.
@@ -2003,27 +2504,48 @@
               <p class="v-advanced">
                 <math
                   ><msup
-                    ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>z</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mi>x</mi><mo>+</mo
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 and
                 <math
                   ><msup
-                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><mo>=</mo><mi>σ</mi><mo>(</mo
-                  ><msup
-                    ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><mo>)</mo></math
+                    ><mi>a</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo>=</mo><mi>σ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>z</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ></math
                 >, where
                 <math
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 has shape <math><mi>H</mi><mo>×</mo><mi>N</mi></math
@@ -2040,23 +2562,41 @@
               <p class="v-advanced">
                 <math
                   ><msup
-                    ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>z</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><msup
-                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>a</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>+</mo
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 and
                 <math
-                  ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
-                  ><msup
-                    ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                  ><mo>)</mo></math
+                  ><mi>p</mi><mo>=</mo><mi>softmax</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>z</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ></math
                 >. The prediction
                 <math
                   ><msub><mi>argmax</mi><mi>k</mi></msub
@@ -2095,29 +2635,51 @@
               <p class="v-advanced">
                 <math
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
                 >,
                 <math
                   ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                  ><mo>(</mo
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><msup
-                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><msup><mo>)</mo><mi>⊤</mi></msup></math
+                    ><mrow
+                      ><mo stretchy="false">(</mo
+                      ><msup
+                        ><mi>a</mi
+                        ><mrow
+                          ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                        ></msup
+                      ><mo stretchy="false">)</mo></mrow
+                    ><mi>⊤</mi></msup
+                  ></math
                 >
                 and
                 <math
                   ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >.
               </p>
@@ -2131,38 +2693,75 @@
               <p class="v-advanced">
                 <math
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><mo>=</mo><mo>(</mo><mo>(</mo
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo>=</mo
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mrow
+                        ><mo stretchy="false">(</mo
+                        ><msup
+                          ><mi>W</mi
+                          ><mrow
+                            ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                          ></msup
+                        ><mo stretchy="false">)</mo></mrow
+                      ><mi>⊤</mi></msup
+                    ><msup
+                      ><mi>δ</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mo>⊙</mo
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                  ><msup><mo>)</mo><mi>⊤</mi></msup
-                  ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                  ><mo>)</mo><mo>⊙</mo
-                  ><msup
-                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
-                  ><msup
-                    ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                  ><mo>)</mo></math
+                    ><mi>a</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo>⊙</mo
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+                    ><msup
+                      ><mi>a</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ></math
                 >,
                 <math
                   ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><msup><mi>x</mi><mi>⊤</mi></msup></math
                 >
                 and
                 <math
                   ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo
                   ><msup
-                    ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>δ</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >.
               </p>
@@ -2245,49 +2844,91 @@
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>←</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-                ><mo>(</mo
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup
-                  ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-                ><msup><mo>)</mo><mi>⊤</mi></msup
+                  ><mrow
+                    ><mo stretchy="false">(</mo
+                    ><msup
+                      ><mi>a</mi
+                      ><mrow
+                        ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                      ></msup
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mi>⊤</mi></msup
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>←</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>,</mo></math
               >
             </div>
             <div class="math-block">
               <math display="block"
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>←</mo
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><msup><mi>x</mi><mi>⊤</mi></msup
                 ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>←</mo
                 ><msup
-                  ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>b</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>.</mo></math
               >
             </div>
@@ -2295,28 +2936,44 @@
               Every gradient is computed from the parameters before the step; in particular,
               <math
                 ><msup
-                  ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                  ><mi>δ</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >
               uses the old
               <math
                 ><msup
-                  ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                  ><mi>W</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ></math
               >. For a single weight the update reads
               <math
                 ><msubsup
                   ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>←</mo
                 ><msubsup
                   ><mi>W</mi><mrow><mi>k</mi><mi>j</mi></mrow
-                  ><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
                 ><msubsup
-                  ><mi>δ</mi><mi>k</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msubsup
+                  ><mi>δ</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><msubsup
-                  ><mi>a</mi><mi>j</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+                  ><mi>a</mi><mi>j</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ></math
               >. Below, it is written out with the actual numbers.
             </p>
@@ -2416,24 +3073,36 @@
                 Seed the random number generator (mulberry32) with the chosen seed. Draw
                 <math
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 and
                 <math
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 from the Xavier distribution (chapter 7) and set
                 <math
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo><mn>0</mn></math
                 >,
                 <math
                   ><msup
-                    ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+                    ><mi>b</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ><mo>=</mo><mn>0</mn></math
                 >.
               </li>
@@ -2448,8 +3117,13 @@
               <li>
                 For each batch <math><mi>ℬ</mi></math
                 >: run the forward and backward pass for every example, add up the gradients, divide
-                by <math><mo>|</mo><mi>ℬ</mi><mo>|</mo></math> and apply
-                <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><mi>g</mi></math
+                by
+                <math
+                  ><mrow
+                    ><mo stretchy="false">|</mo><mi>ℬ</mi><mo stretchy="false">|</mo></mrow
+                  ></math
+                >
+                and apply <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><mi>g</mi></math
                 >.
               </li>
               <li>
@@ -2459,9 +3133,15 @@
             </ol>
             <p>
               An epoch makes
-              <math><mo>⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></math> updates: 313 for
-              10,000 examples in batches of 32. Because every random choice comes from the seeded
-              generator, the same seed and settings reproduce the same run, number for number.
+              <math
+                ><mrow
+                  ><mo stretchy="false">⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi
+                  ><mo stretchy="false">⌉</mo></mrow
+                ></math
+              >
+              updates: 313 for 10,000 examples in batches of 32. Because every random choice comes
+              from the seeded generator, the same seed and settings reproduce the same run, number
+              for number.
             </p>
           </div>
           <div class="tool" data-tool="lab"></div>
@@ -2528,21 +3208,33 @@
                 ><munderover
                   ><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow
                   ><mi>M</mi></munderover
-                ><mo>[</mo
+                ><mrow
+                  ><mo stretchy="false">[</mo
+                  ><msup
+                    ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo>=</mo
+                  ><msup
+                    ><mi>t</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">]</mo></mrow
+                ><mo>,</mo><mspace width="2em"></mspace
                 ><msup
                   ><mover accent="true"><mi>t</mi><mo>^</mo></mover
-                  ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-                ><mo>=</mo
-                ><msup
-                  ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-                ><mo>]</mo><mo>,</mo><mspace width="2em"></mspace
-                ><msup
-                  ><mover accent="true"><mi>t</mi><mo>^</mo></mover
-                  ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                  ></msup
                 ><mo>=</mo><msub><mi>argmax</mi><mi>k</mi></msub
                 ><mspace width="0.17em"></mspace
                 ><msubsup
-                  ><mi>p</mi><mi>k</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup
+                  ><mi>p</mi><mi>k</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow
+                  ></msubsup
                 ><mo>.</mo></math
               >
             </div>
@@ -2559,8 +3251,11 @@
               <math
                 ><msqrt
                   ><mrow
-                    ><mi>a</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo><mo>/</mo
-                    ><mn>2000</mn></mrow
+                    ><mi>a</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi
+                      ><mo stretchy="false">)</mo></mrow
+                    ><mo>/</mo><mn>2000</mn></mrow
                   ></msqrt
                 ></math
               >, about 0.4 percentage points at 97%. Differences of less than about one percentage
@@ -2612,24 +3307,32 @@
               <li>
                 The center of mass of the ink,
                 <math
-                  ><mo>(</mo><mover accent="true"><mi>r</mi><mo>‾</mo></mover
-                  ><mo>,</mo><mover accent="true"><mi>c</mi><mo>‾</mo></mover
-                  ><mo>)</mo><mo>=</mo
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mover accent="true"><mi>r</mi><mo>‾</mo></mover
+                    ><mo>,</mo><mover accent="true"><mi>c</mi><mo>‾</mo></mover
+                    ><mo stretchy="false">)</mo></mrow
+                  ><mo>=</mo
                   ><mfrac
                     ><mn>1</mn><mrow><mo>∑</mo><mi>v</mi></mrow></mfrac
-                  ><mo>(</mo><mo>∑</mo
-                  ><msub
-                    ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
-                  ><mspace width="0.17em"></mspace><mi>r</mi><mo>,</mo><mo>∑</mo
-                  ><msub
-                    ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
-                  ><mspace width="0.17em"></mspace><mi>c</mi><mo>)</mo></math
+                  ><mrow
+                    ><mo>(</mo><mo>∑</mo
+                    ><msub
+                      ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                    ><mspace width="0.17em"></mspace><mi>r</mi><mo>,</mo><mo>∑</mo
+                    ><msub
+                      ><mi>v</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub
+                    ><mspace width="0.17em"></mspace><mi>c</mi><mo>)</mo></mrow
+                  ></math
                 >, is computed, and the 20-pixel image is placed on a 28 × 28 grid so that this
                 point lands at the center of the grid.
               </li>
               <li>
                 Brightness values are scaled to
-                <math><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></math
+                <math
+                  ><mrow
+                    ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                    ><mo stretchy="false">]</mo></mrow
+                  ></math
                 >, with 1 for full ink.
               </li>
             </ol>
@@ -2750,8 +3453,13 @@
               <li>
                 <strong>ReLU</strong>,
                 <math
-                  ><mi>ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo
-                  ><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo></math
+                  ><mi>ReLU</mi
+                  ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+                  ><mo>=</mo><mi>max</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>z</mi
+                    ><mo stretchy="false">)</mo></mrow
+                  ></math
                 >, has derivative 1 for <math><mi>z</mi><mo>&gt;</mo><mn>0</mn></math
                 >. The sigmoid's derivative is at most
                 <math
@@ -2764,7 +3472,12 @@
                 <strong>Mean squared error</strong>,
                 <math
                   ><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac
-                  ><mo>‖</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo>‖</mo><mn>2</mn></msup></math
+                  ><msup
+                    ><mrow
+                      ><mo stretchy="false">‖</mo><mi>p</mi><mo>−</mo><mi>y</mi
+                      ><mo stretchy="false">‖</mo></mrow
+                    ><mn>2</mn></msup
+                  ></math
                 >, is the natural loss for predicting numbers. For classification it learns more
                 slowly than cross-entropy, because its gradient with respect to the scores contains
                 the slope of the output function, which vanishes when the network is confidently
@@ -2788,7 +3501,10 @@
                 <strong>Convolutional networks</strong> replace the fully connected
                 <math
                   ><msup
-                    ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
                   ></math
                 >
                 by small filters, for example 5 × 5 pixels, that slide over the image. Sharing the
@@ -2799,7 +3515,10 @@
                 <strong>Regularization</strong>, for example weight decay (adding
                 <math
                   ><mfrac><mi>λ</mi><mn>2</mn></mfrac
-                  ><mo>‖</mo><mi>θ</mi><msup><mo>‖</mo><mn>2</mn></msup></math
+                  ><msup
+                    ><mrow><mo stretchy="false">‖</mo><mi>θ</mi><mo stretchy="false">‖</mo></mrow
+                    ><mn>2</mn></msup
+                  ></math
                 >
                 to the loss) or dropout (switching off random neurons during training), reduces
                 overfitting.
@@ -2849,14 +3568,17 @@
           <math
             ><mtext>accuracy</mtext><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
             ><msub><mo>∑</mo><mi>m</mi></msub
-            ><mo>[</mo
-            ><msup
-              ><mover accent="true"><mi>t</mi><mo>^</mo></mover
-              ><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-            ><mo>=</mo
-            ><msup
-              ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-            ><mo>]</mo></math
+            ><mrow
+              ><mo stretchy="false">[</mo
+              ><msup
+                ><mover accent="true"><mi>t</mi><mo>^</mo></mover
+                ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
+              ><mo>=</mo
+              ><msup
+                ><mi>t</mi
+                ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">]</mo></mrow
+            ></math
           >: the fraction of examples whose predicted class
           <math
             ><mover accent="true"><mi>t</mi><mo>^</mo></mover
@@ -2882,16 +3604,30 @@
           between 0 and 1.
         </p>
         <p class="v-advanced">
-          The output <math><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math> of a
-          neuron. The hidden activations form the vector
+          The output
+          <math
+            ><mi>a</mi><mo>=</mo><mi>σ</mi
+            ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math
+          >
+          of a neuron. The hidden activations form the vector
           <math
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>=</mo><mi>σ</mi><mo>(</mo
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ><mo>∈</mo
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo><mo>∈</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn
-            ><msup><mo>)</mo><mi>H</mi></msup></math
+              ><mrow
+                ><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                ><mo stretchy="false">)</mo></mrow
+              ><mi>H</mi></msup
+            ></math
           >.
         </p>
         <button
@@ -2936,10 +3672,13 @@
           <math
             ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><mspace width="0.17em"></mspace
             ><mover accent="true"><mi>m</mi><mo>^</mo></mover
-            ><mo>/</mo><mo>(</mo
-            ><msqrt
-              ><mover accent="true"><mi>v</mi><mo>^</mo></mover></msqrt
-            ><mo>+</mo><mi>ϵ</mi><mo>)</mo></math
+            ><mo>/</mo
+            ><mrow
+              ><mo>(</mo
+              ><msqrt
+                ><mover accent="true"><mi>v</mi><mo>^</mo></mover></msqrt
+              ><mo>+</mo><mi>ϵ</mi><mo>)</mo></mrow
+            ></math
           >, where
           <math
             ><mover accent="true"><mi>m</mi><mo>^</mo></mover></math
@@ -2974,64 +3713,101 @@
           with the chain rule, from the output back:
           <math
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
           >
           and
           <math
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>=</mo><mo>(</mo><mo>(</mo
-            ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><msup><mo>)</mo><mi>⊤</mi></msup
-            ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo><mo>⊙</mo><msup><mi>σ</mi><mo>′</mo></msup
-            ><mo>(</mo
-            ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>=</mo
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mrow
+                  ><mo stretchy="false">(</mo
+                  ><msup
+                    ><mi>W</mi
+                    ><mrow
+                      ><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow
+                    ></msup
+                  ><mo stretchy="false">)</mo></mrow
+                ><mi>⊤</mi></msup
+              ><msup
+                ><mi>δ</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ><mo>⊙</mo><msup><mi>σ</mi><mo>′</mo></msup
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           with
           <math
             ><msup><mi>σ</mi><mo>′</mo></msup
-            ><mo>(</mo
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ><mo>=</mo
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo><mo>=</mo
-            ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>⊙</mo><mo>(</mo><mn>1</mn><mo>−</mo
-            ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>⊙</mo
+            ><mrow
+              ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo
+              ><msup
+                ><mi>a</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >, then
           <math
             ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
-            ><mo>(</mo
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><msup><mo>)</mo><mi>⊤</mi></msup></math
+              ><mrow
+                ><mo stretchy="false">(</mo
+                ><msup
+                  ><mi>a</mi
+                  ><mrow
+                    ><mo stretchy="false">(</mo><mi>l</mi><mo>−</mo><mn>1</mn
+                    ><mo stretchy="false">)</mo></mrow
+                  ></msup
+                ><mo stretchy="false">)</mo></mrow
+              ><mi>⊤</mi></msup
+            ></math
           >
           and
           <math
             ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ></math
           >, with
           <math
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msup
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo><mi>x</mi></math
           >.
         </p>
@@ -3059,7 +3835,8 @@
               ><mo>∑</mo><mrow><mi>m</mi><mo>∈</mo><mi>ℬ</mi></mrow></msub
             ><msub><mo>∇</mo><mi>θ</mi></msub
             ><msup
-              ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+              ><mi>L</mi
+              ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
             ></math
           >, for one update.
         </p>
@@ -3156,7 +3933,11 @@
             ><mo>+</mo><mi>b</mi></math
           >
           with a small kernel <math><mi>w</mi></math> that is shared by all positions
-          <math><mo>(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo>)</mo></math
+          <math
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>c</mi
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >.
         </p>
         <button
@@ -3188,7 +3969,8 @@
           <math
             ><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>z</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
           >.
         </p>
@@ -3209,8 +3991,13 @@
         </p>
         <p class="v-advanced">
           One pass over all <math><mi>M</mi></math> training examples in a new random order:
-          <math><mo>⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi><mo>⌉</mo></math> updates with batch size
-          <math><mi>B</mi></math
+          <math
+            ><mrow
+              ><mo stretchy="false">⌈</mo><mi>M</mi><mo>/</mo><mi>B</mi
+              ><mo stretchy="false">⌉</mo></mrow
+            ></math
+          >
+          updates with batch size <math><mi>B</mi></math
           >.
         </p>
         <button
@@ -3232,15 +4019,18 @@
         <p class="v-advanced">
           <math
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup
+              ><mi>z</mi
+              ><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup
             ></math
           >, the gradient of the loss with respect to a layer's weighted sums. In the output layer,
           <math
             ><msup
-              ><mi>δ</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>δ</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></math
           >.
         </p>
@@ -3260,10 +4050,22 @@
           checked on test examples.
         </p>
         <p class="v-advanced">
-          A pair <math><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo></math> of an input vector
+          A pair
           <math
-            ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
-            ><msup><mo>]</mo><mn>784</mn></msup></math
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi
+              ><mo stretchy="false">)</mo></mrow
+            ></math
+          >
+          of an input vector
+          <math
+            ><mi>x</mi><mo>∈</mo
+            ><msup
+              ><mrow
+                ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                ><mo stretchy="false">]</mo></mrow
+              ><mn>784</mn></msup
+            ></math
           >
           and its class label <math><mi>t</mi></math
           >.
@@ -3287,42 +4089,58 @@
           Computing
           <math
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>z</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ><mi>x</mi><mo>+</mo
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >,
           <math
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>=</mo><mi>σ</mi><mo>(</mo
-            ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >,
           <math
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>z</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>+</mo
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >
           and
           <math
-            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
-            ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >, in this order.
         </p>
         <button
@@ -3364,11 +4182,14 @@
           The vector of partial derivatives
           <math
             ><msub><mo>∇</mo><mi>θ</mi></msub
-            ><mi>L</mi><mo>=</mo><mo>(</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
-            ><msub><mi>θ</mi><mn>1</mn></msub
-            ><mo>,</mo><mo>…</mo><mo>,</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
-            ><msub><mi>θ</mi><mi>n</mi></msub
-            ><mo>)</mo></math
+            ><mi>L</mi><mo>=</mo
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+              ><msub><mi>θ</mi><mn>1</mn></msub
+              ><mo>,</mo><mo>…</mo><mo>,</mo><mi>∂</mi><mi>L</mi><mo>/</mo><mi>∂</mi
+              ><msub><mi>θ</mi><mi>n</mi></msub
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >. It points in the direction in which <math><mi>L</mi></math> grows fastest.
         </p>
         <button
@@ -3391,7 +4212,7 @@
           <math
             ><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>θ</mi></msub
             ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-            ><mo>(</mo><mi>θ</mi><mo>)</mo></math
+            ><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math
           >, with learning rate <math><mi>η</mi></math
           >.
         </p>
@@ -3415,19 +4236,26 @@
           The layer computing
           <math
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>=</mo><mi>σ</mi><mo>(</mo
-            ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mi>x</mi><mo>+</mo
-            ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>W</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mi>x</mi><mo>+</mo
+              ><msup
+                ><mi>b</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           with
           <math
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>∈</mo
             ><msup
               ><mi>ℝ</mi><mrow><mi>H</mi><mo>×</mo><mi>N</mi></mrow></msup
@@ -3453,14 +4281,23 @@
         </p>
         <p class="v-advanced">
           Weights are drawn uniformly from
-          <math><mo>[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi><mo>]</mo></math> with
+          <math
+            ><mrow
+              ><mo stretchy="false">[</mo><mo>−</mo><mi>ℓ</mi><mo>,</mo><mi>ℓ</mi
+              ><mo stretchy="false">]</mo></mrow
+            ></math
+          >
+          with
           <math
             ><mi>ℓ</mi><mo>=</mo
             ><msqrt
               ><mrow
-                ><mn>6</mn><mo>/</mo><mo>(</mo><msub><mi>n</mi><mtext>in</mtext></msub
-                ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
-                ><mo>)</mo></mrow
+                ><mn>6</mn><mo>/</mo
+                ><mrow
+                  ><mo stretchy="false">(</mo><msub><mi>n</mi><mtext>in</mtext></msub
+                  ><mo>+</mo><msub><mi>n</mi><mtext>out</mtext></msub
+                  ><mo stretchy="false">)</mo></mrow
+                ></mrow
               ></msqrt
             ></math
           >
@@ -3484,8 +4321,13 @@
         <p class="v-advanced">
           The input vector
           <math
-            ><mi>x</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn
-            ><msup><mo>]</mo><mi>N</mi></msup></math
+            ><mi>x</mi><mo>∈</mo
+            ><msup
+              ><mrow
+                ><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn
+                ><mo stretchy="false">]</mo></mrow
+              ><mi>N</mi></msup
+            ></math
           >
           with <math><mi>N</mi><mo>=</mo><mn>784</mn></math
           >. It has no parameters.
@@ -3508,8 +4350,11 @@
         <p class="v-advanced">
           The correct class
           <math
-            ><mi>t</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>9</mn
-            ><mo>}</mo></math
+            ><mi>t</mi><mo>∈</mo
+            ><mrow
+              ><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>9</mn
+              ><mo stretchy="false">}</mo></mrow
+            ></math
           >, used as the one-hot vector <math><mi>y</mi></math> with
           <math
             ><msub><mi>y</mi><mi>t</mi></msub
@@ -3536,8 +4381,11 @@
           A map
           <math
             ><msup><mi>a</mi><mtext>out</mtext></msup
-            ><mo>=</mo><mi>f</mi><mo>(</mo><mi>W</mi><msup><mi>a</mi><mtext>in</mtext></msup
-            ><mo>+</mo><mi>b</mi><mo>)</mo></math
+            ><mo>=</mo><mi>f</mi
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>W</mi><msup><mi>a</mi><mtext>in</mtext></msup
+              ><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow
+            ></math
           >
           with a weight matrix <math><mi>W</mi></math
           >, a bias vector <math><mi>b</mi></math> and an activation function <math><mi>f</mi></math
@@ -3593,7 +4441,8 @@
             ><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac
             ><msub><mo>∑</mo><mi>m</mi></msub
             ><msup
-              ><mi>L</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
+              ><mi>L</mi
+              ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
             ></math
           >. Here <math><mi>L</mi></math> is the cross-entropy.
         </p>
@@ -3665,36 +4514,51 @@
           built from layers; here
           <math
             ><msub><mi>f</mi><mi>θ</mi></msub
-            ><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>softmax</mi><mo>(</mo
-            ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+            ><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow
+            ><mo>=</mo><mi>softmax</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           with
           <math
             ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>z</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>=</mo
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>+</mo
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >
           and
           <math
             ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>=</mo><mi>σ</mi><mo>(</mo
-            ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mi>x</mi><mo>+</mo
-            ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+              ><mi>a</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+            ><mo>=</mo><mi>σ</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>W</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mi>x</mi><mo>+</mo
+              ><msup
+                ><mi>b</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >.
         </p>
         <button
@@ -3716,8 +4580,11 @@
         <p class="v-advanced">
           A unit that computes
           <math
-            ><mi>a</mi><mo>=</mo><mi>σ</mi><mo>(</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo
-            ><mi>b</mi><mo>)</mo></math
+            ><mi>a</mi><mo>=</mo><mi>σ</mi
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           from its inputs <math><mi>x</mi></math
           >.
@@ -3740,20 +4607,27 @@
         <p class="v-advanced">
           The layer computing
           <math
-            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
-            ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><msup
-              ><mi>a</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
-            ><mo>+</mo
-            ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>W</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><msup
+                ><mi>a</mi
+                ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo>+</mo
+              ><msup
+                ><mi>b</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           with
           <math
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ><mo>∈</mo
             ><msup
               ><mi>ℝ</mi><mrow><mi>K</mi><mo>×</mo><mi>H</mi></mrow></msup
@@ -3798,29 +4672,40 @@
           Any number that training adjusts: the entries of
           <math
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >,
           <math
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >,
           <math
             ><msup
-              ><mi>W</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>W</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >
           and
           <math
             ><msup
-              ><mi>b</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
+              ><mi>b</mi
+              ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
             ></math
           >, collected in the vector <math><mi>θ</mi></math
           >;
           <math
-            ><mi>H</mi><mo>(</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>K</mi
-            ><mo>(</mo><mi>H</mi><mo>+</mo><mn>1</mn><mo>)</mo></math
+            ><mi>H</mi
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mn>1</mn
+              ><mo stretchy="false">)</mo></mrow
+            ><mo>+</mo><mi>K</mi
+            ><mrow
+              ><mo stretchy="false">(</mo><mi>H</mi><mo>+</mo><mn>1</mn
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           numbers, 25,450 here.
         </p>
@@ -3842,8 +4727,11 @@
         <p class="v-advanced">
           One cell of the image grid, stored as a byte
           <math
-            ><mi>v</mi><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
-            ><mo>}</mo></math
+            ><mi>v</mi><mo>∈</mo
+            ><mrow
+              ><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>255</mn
+              ><mo stretchy="false">}</mo></mrow
+            ></math
           >
           that becomes the input
           <math
@@ -3890,10 +4778,14 @@
         <p class="v-advanced">
           The outputs
           <math
-            ><mi>p</mi><mo>=</mo><mi>softmax</mi><mo>(</mo
-            ><msup
-              ><mi>z</mi><mrow><mo>(</mo><mn>2</mn><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+            ><mi>p</mi><mo>=</mo><mi>softmax</mi
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>z</mi
+                ><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >
           satisfy
           <math
@@ -3949,8 +4841,13 @@
         </p>
         <p class="v-advanced">
           <math
-            ><mi>ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn
-            ><mo>,</mo><mi>z</mi><mo>)</mo></math
+            ><mi>ReLU</mi
+            ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+            ><mo>=</mo><mi>max</mi
+            ><mrow
+              ><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>z</mi
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >, with derivative 1 for <math><mi>z</mi><mo>&gt;</mo><mn>0</mn></math> and 0 for
           <math><mi>z</mi><mo>&lt;</mo><mn>0</mn></math
           >.
@@ -3991,16 +4888,24 @@
         </p>
         <p class="v-advanced">
           <math
-            ><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mo>(</mo
-            ><mn>1</mn><mo>+</mo
-            ><msup
-              ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
-            ><mo>)</mo></math
+            ><mi>σ</mi><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+            ><mo>=</mo><mn>1</mn><mo>/</mo
+            ><mrow
+              ><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo
+              ><msup
+                ><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >, with
           <math
             ><msup><mi>σ</mi><mo>′</mo></msup
-            ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo
-            ><mo>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo
+            ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+            ><mo>=</mo><mi>σ</mi
+            ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+            ><mrow
+              ><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi
+              ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+              ><mo stretchy="false">)</mo></mrow
             ><mo>≤</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math
           >.
         </p>
@@ -4042,7 +4947,10 @@
         </p>
         <p class="v-advanced">
           <math
-            ><mi>softmax</mi><mo>(</mo><mi>z</mi><msub><mo>)</mo><mi>k</mi></msub
+            ><mi>softmax</mi
+            ><msub
+              ><mrow><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow
+              ><mi>k</mi></msub
             ><mo>=</mo
             ><msup
               ><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup
@@ -4094,7 +5002,7 @@
           Minimizing the average loss
           <math
             ><mover accent="true"><mi>L</mi><mo>‾</mo></mover
-            ><mo>(</mo><mi>θ</mi><mo>)</mo></math
+            ><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math
           >
           over the training set, here with mini-batch stochastic gradient descent.
         </p>
@@ -4116,13 +5024,17 @@
         <p class="v-advanced">
           The examples
           <math
-            ><mo>(</mo
-            ><msup
-              ><mi>x</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-            ><mo>,</mo
-            ><msup
-              ><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msup
-            ><mo>)</mo></math
+            ><mrow
+              ><mo stretchy="false">(</mo
+              ><msup
+                ><mi>x</mi
+                ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
+              ><mo>,</mo
+              ><msup
+                ><mi>t</mi
+                ><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msup
+              ><mo stretchy="false">)</mo></mrow
+            ></math
           >, <math><mi>m</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi></math
           >, used to compute the gradients; here 10,000 of them.
         </p>

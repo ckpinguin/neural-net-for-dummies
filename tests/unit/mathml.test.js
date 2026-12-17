@@ -159,7 +159,7 @@ test("numbers are formatted by format.js for the given view", () => {
 test("substituted negative numbers get parentheses, positive ones do not", () => {
   assert.equal(
     serialize(m.num(-0.5, "advanced")),
-    "<mrow><mo>(</mo><mn>−0.5</mn><mo>)</mo></mrow>",
+    '<mrow><mo stretchy="false">(</mo><mn>−0.5</mn><mo stretchy="false">)</mo></mrow>',
   );
   assert.equal(serialize(m.num(0.25, "advanced")), "<mn>0.25</mn>");
 });
@@ -220,4 +220,50 @@ test("mo() can force the infix form, for an operator that starts a continued lin
   assert.equal(plus.getAttribute("form"), "infix");
   assert.equal(plus.textContent, "+");
   assert.throws(() => m.mo("+", { form: "sideways" }), RangeError);
+});
+
+test("fenced() groups both brackets and their content in one <mrow> (research R10)", () => {
+  const group = m.fenced("(", ")", m.mn("1"), m.mo("−"), m.mi("a"));
+  assert.equal(
+    serialize(group),
+    '<mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow>',
+  );
+  // A superscript belongs on the whole group, not on the closing bracket.
+  const squared = m.msup(m.fenced("(", ")", m.mi("x")), m.mn("2"));
+  assertValidMathML(m.math([squared]));
+  assert.equal(squared.children[0].localName, "mrow");
+  assert.equal(squared.children[0].children.at(-1).textContent, ")");
+  assert.throws(() => m.fenced("(", ")"), TypeError, "a group needs content");
+});
+
+test("fenced() keeps brackets at text size around anything but tall content", () => {
+  const transposed = m.fenced("(", ")", m.msup(m.mi("a"), m.fenced("(", ")", m.mn("1"))));
+  const [open, , close] = transposed.children;
+  assert.equal(open.getAttribute("stretchy"), "false");
+  assert.equal(close.getAttribute("stretchy"), "false");
+  const indicator = m.fenced("[", "]", m.mi("k"), m.mo("="), m.mi("j"));
+  assert.equal(indicator.children[0].getAttribute("stretchy"), "false", "plain content too");
+  // A single number or letter too: without a math font, Firefox stretches the layer mark (1).
+  const layer = transposed.children[1].children[1];
+  assert.equal(layer.children[0].getAttribute("stretchy"), "false");
+  assert.equal(layer.children.at(-1).getAttribute("stretchy"), "false");
+});
+
+test("fenced() lets brackets stretch around tall content", () => {
+  const tall = [
+    m.mfrac(m.mn("1"), m.msup(m.mi("e"), m.mi("z"))),
+    m.matrix([[1], [2]]),
+    m.msubsup(m.mo("∑"), m.mi("k"), m.mi("K")),
+  ];
+  for (const content of tall) {
+    const group = m.fenced("(", ")", content, m.msub(m.mi("x"), m.mi("k")));
+    assert.equal(group.children[0].getAttribute("stretchy"), null);
+    assert.equal(group.children.at(-1).getAttribute("stretchy"), null);
+  }
+});
+
+test("matrix() and num() build their brackets with fenced()", () => {
+  const matrix = m.matrix([[m.msup(m.mi("x"), m.mn("2"))]]);
+  assert.equal(matrix.children[0].getAttribute("stretchy"), null, "a matrix bracket stretches");
+  assert.equal(serialize(m.num(-0.5)), serialize(m.fenced("(", ")", m.mn("−0.5"))));
 });

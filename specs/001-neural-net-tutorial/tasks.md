@@ -966,3 +966,74 @@ Each increment is tested and can be deployed on its own, without breaking the ea
   neither plan.md → Project Structure nor tasks.md's list of added files names: record them in
   plan.md (and in Complexity Tracking if they count as an extra abstraction) or fold them into
   their callers, per Constitution V, plan: Project Structure (unrequested)
+
+## Phase 10: Convergence
+
+- [X] T110 [US2] Add `tests/e2e/math-delimiters.spec.js` (runs in the chromium and webkit
+  projects). For every `<math>` in the advanced view and in the formulas built by
+  `site/js/ui/worked-example.js` and `site/js/ui/formulas.js`, pair each opening `(`/`[`/`{` `<mo>`
+  with its closing one. Assert that both have the same rendered height (within 1 px) and that a
+  pair around a single-line argument is no taller than the line height. Run it before T111–T113;
+  it must fail on the current markup (e.g. `σ′(z)` next to the fraction in `#sigmoid`, and
+  `(1 + e^−z)²`), per FR-011, SC-009, Constitution IV (missing)
+- [X] T111 [US2] Fix the 18 places in `site/index.html` that put a superscript or subscript on the
+  closing delimiter alone (`<msup><mo>)</mo>…`, `<msup><mo>]</mo>…`, `<msub><mo>)</mo>…`; lines
+  around 176, 417, 545, 1361, 1680, 1804, 1822, 1830, 1894, 2111, 2138, 2258, 2894, 2987, 3020,
+  3266, 3488, 4045). Wrap the whole bracketed group in `<mrow>` and put the script on that group:
+  `<msup><mrow><mo>(</mo>…<mo>)</mo></mrow><mn>2</mn></msup>`. Then both brackets are one matched
+  pair and are drawn at the same size in Safari, Brave and Chrome, per FR-011, SC-009,
+  plan: research R10 (contradicts)
+- [X] T112 [US2] Stop delimiters in `site/index.html` from growing to the height of tall
+  neighbors (fractions, `∑` with limits, matrices) in the same row. Wrap each bracketed argument
+  in its own `<mrow>` (e.g. `<msup><mi>σ</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow>`),
+  so that MathML Core stretches the brackets only to their own contents. Do this for every
+  `<mo>(</mo>`/`<mo>[</mo>` that sits in a row with an `<mfrac>`, `<munderover>`, `<mtable>` or a
+  scripted element. Use `stretchy="false"` only where wrapping is not possible, per FR-011,
+  SC-009, plan: research R10 (partial)
+- [X] T113 [US2] Apply the same grouping to the formula builders. In
+  `site/js/ui/worked-example.js` (parens at lines ~252, 291, 327, 419, 468, 476, 493, 500, 616,
+  622) and `site/js/ui/formulas.js`, put every `F.mo("(") … F.mo(")")` pair in its own
+  `F.mrow(...)` instead of spreading it into the surrounding row or `aligned` cell. Add a
+  `fenced(open, content, close)` builder (or equivalent) to `site/js/util/mathml.js` that returns
+  `mrow(mo(open), …content, mo(close))`, use it in `num()` and `matrix()`, and cover it in
+  `tests/unit/mathml.test.js`. Afterwards T110 must pass in chromium and webkit, per FR-011,
+  US2 scenario 3, plan: research R10 (partial)
+
+## Phase 11: Convergence
+
+- [X] T114 CRITICAL: Make `npm run test:e2e` pass on macOS. `tests/e2e/a11y.spec.js` "the whole
+  tutorial can be read with the keyboard only" fails in the webkit project with "Could not reach
+  [data-testid='start-button'] with the Tab key". WebKit on macOS moves Tab focus only to form
+  controls, so the links `start-button`, `chapter-next` and `chapter-prev` (`<a>` elements in
+  `site/index.html`) are never reached. CI runs on Linux and does not see this. In `tabTo`, press
+  the key a Safari keyboard user presses to reach links (Alt+Tab, i.e. Option+Tab, in WebKit on
+  macOS) and keep plain Tab elsewhere. Explain the reason in a comment. Do not skip WebKit: the
+  test must still prove that every control can be reached with the keyboard. Done when the test
+  passes in chromium, firefox and webkit on macOS and Linux, per Constitution II, Constitution IV,
+  SC-008, SC-009 (contradicts)
+- [X] T115 Make `keepBracketsAtTextSize` in `site/js/util/mathml.js` private to the module: only
+  `fenced()` uses it and nothing imports it. Keep its documentation comment, and check that
+  research R10 "Brackets" still describes where the rule lives, per Constitution V (unrequested)
+
+## Phase 12: Convergence
+
+- [X] T116 CRITICAL: Make `tests/e2e/math-delimiters.spec.js` pass in Firefox on Linux, where CI
+  runs. In the Playwright Linux image `mcr.microsoft.com/playwright:v1.66.0-noble` (Ubuntu, no
+  math font installed, like the CI runner), the test fails in Firefox on 12 of 14 pages: every bad
+  pair encloses a single number or letter, such as the layer marks `(1)` and `(2)`, `(z)` or `(m)`,
+  and is drawn at 15.1 px instead of 14.0 px. Without a font that has an OpenType MATH table,
+  Firefox stretches even those brackets, so the exception "a single number or letter never makes a
+  bracket stretch" in research R10 "Brackets" does not hold. Remove that exception so that the
+  rule no longer depends on the installed fonts: every bracket pair whose content is not tall gets
+  `stretchy="false"`.
+  - Change `keepBracketsAtTextSize` in `site/js/util/mathml.js` and its comment.
+  - Add the attribute to the single-token pairs in `site/index.html`, including the layer marks
+    and those in `<template>` contents.
+  - Update the expectations in `tests/unit/mathml.test.js` (the layer mark and `num(-0.5)`).
+  - Rewrite R10 "Brackets", including its second alternative, which said that the attribute on
+    every bracket gives the same result.
+
+  Do not install a math font only in CI, because a contributor on Linux would still see the
+  failure. Do not loosen the test's tolerance. Done when the full suite passes on macOS and in that
+  Linux image in chromium, firefox and webkit, per Constitution II, Constitution IV, workflow
+  gates, SC-009, research R10 (contradicts)

@@ -16,7 +16,7 @@ let formulaKit = null;
 export function formulas() {
   if (formulaKit) return formulaKit;
   const M = mathBuilder(document);
-  const layerMark = (layer) => M.mrow(M.mo("("), M.mn(String(layer)), M.mo(")"));
+  const layerMark = (layer) => M.fenced("(", ")", M.mn(String(layer)));
   /** A subscript: letters ("ji"), a number ("3") or numbers separated by commas ("3,2"). */
   const subscript = (text) => {
     const parts = String(text)

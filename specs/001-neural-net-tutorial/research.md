@@ -213,6 +213,40 @@ test-verified correctness (IV) and simplicity (V).
     render MathML themselves (Principle I).
   - Formulas as images: inaccessible and not dynamic.
 
+### Brackets
+
+- **Decision**:
+  - Every bracket pair (`( )`, `[ ]`, `{ }`, `⌈ ⌉`, `| |`, `‖ ‖`) and its content form one `<mrow>`.
+    A script belongs on that whole group, never on the closing bracket alone:
+    `<msup><mrow><mo>(</mo>…<mo>)</mo></mrow><mn>2</mn></msup>`. In code, `fenced(open, close,
+    …content)` in `mathml.js` builds the group.
+  - Brackets stretch only around tall content: a fraction, a table or matrix, a root, under or
+    over scripts, or a large operator such as `∑`. Every other pair gets `stretchy="false"`, so
+    it is drawn at text size, as in printed mathematics. That includes a pair around a single
+    number or letter, such as the layer mark (1), so the drawing does not depend on which fonts
+    are installed. `keepBracketsAtTextSize` in `mathml.js` implements the rule.
+  - `tests/e2e/math-delimiters.spec.js` checks the result in all three engines: both brackets of
+    a pair are drawn at the same height, and a pair around content that is not tall is drawn at
+    the normal text height.
+- **Rationale**: A browser stretches a bracket to the height of everything else in its row. A
+  flat row such as `σ′ ( z ) = fraction` therefore draws `(z)` as tall as the fraction. A script
+  on the closing bracket alone makes that bracket part of the script element, so the two brackets
+  are sized separately (Chrome draws the closing one smaller, Safari draws both too tall).
+  Brackets also grow to cover superscripts, subscripts, inner brackets and even tall letters
+  (`[k = j]`), which looks oversized. Without a font that has an OpenType MATH table, as on a
+  Linux machine with no math font installed, Firefox stretches brackets even around a single
+  letter or number, such as `(z)` or `(1)`.
+- **Alternatives considered**:
+  - Grouping only, without `stretchy="false"`: the brackets then match, but brackets around
+    `a⁽¹⁾` or `(1 − σ(z))` are still drawn about one size step too large.
+  - Leaving the attribute out around a single number or letter, which needs it only in some
+    browsers: Firefox without a math font then draws those brackets one size step too large, and
+    the test fails there, which includes the Linux CI runner.
+  - Installing a math font on the CI runner only: CI would pass, but a contributor on Linux
+    would still see the failure, and so would a reader without a math font.
+  - `stretchy="false"` on every bracket, tall content included: brackets around a fraction or a
+    matrix would then be too short to enclose it.
+
 ## R11. Visuals
 
 - **Decision**:

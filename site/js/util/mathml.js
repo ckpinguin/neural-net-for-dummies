@@ -16,11 +16,43 @@ import { formatNumber } from "./format.js";
 export const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
 
 /**
+ * Elements that make their content taller than one line of text: brackets around them stretch.
+ * The same rule is used for the formulas written in index.html (research R10 "Brackets").
+ */
+const TALL_ELEMENTS = new Set(["mfrac", "mtable", "munder", "munderover", "msqrt", "mroot"]);
+/** Operators drawn larger than the text, such as the sum sign. */
+const LARGE_OPERATORS = new Set(["∑", "∏", "∫"]);
+
+/** Whether a node or anything inside it passes `test`. */
+function holds(node, test) {
+  if (node.nodeType !== 1) return false;
+  return test(node) || [...node.childNodes].some((child) => holds(child, test));
+}
+
+const isTall = (node) =>
+  TALL_ELEMENTS.has(node.localName) ||
+  (node.localName === "mo" && LARGE_OPERATORS.has(node.textContent.trim()));
+
+/**
+ * Whether the brackets around `content` must be kept at text size (`stretchy="false"`).
+ * Printed mathematics stretches brackets only around tall content, such as a fraction or a
+ * matrix. A browser also stretches them to cover a raised superscript, a lowered subscript, other
+ * brackets or even tall letters ([k = j]), which looks oversized, so every other pair is kept at
+ * text size. That includes a single number or letter, as in the layer mark (1): without a math
+ * font, Firefox stretches even those, so the result would depend on the installed fonts.
+ * @param {Node[]} content  the nodes between the brackets
+ * @returns {boolean}
+ */
+function keepBracketsAtTextSize(content) {
+  return !content.some((node) => holds(node, isTall));
+}
+
+/**
  * Creates the builder functions for a document.
  *
  * @param {Document} doc  the document to create elements in
- * @returns {object} builders: math, mrow, mi, mn, mo, mtext, mfrac, msub, msup, msubsup, aligned,
- *   matrix, num
+ * @returns {object} builders: math, mrow, mi, mn, mo, mtext, mfrac, msub, msup, msubsup, fenced,
+ *   aligned, matrix, num
  */
 export function mathBuilder(doc) {
   /** Creates a MathML element with the given children (elements or strings). */
@@ -50,6 +82,26 @@ export function mathBuilder(doc) {
    */
   const mn = (value, view = "advanced") =>
     token("mn", typeof value === "number" ? formatNumber(value, view).text : value);
+
+  /**
+   * A bracketed group, e.g. (1 − a). Both brackets and the content form one <mrow>, so the
+   * browser sizes the brackets to the content only, never to a fraction or sum beside them, and
+   * draws both at the same size. A script belongs on the whole group:
+   * msup(fenced("(", ")", …), mn("2")), never on the closing bracket alone. Around anything but
+   * tall content, the brackets are kept at text size (`keepBracketsAtTextSize`).
+   * @param {string} open  the opening bracket, e.g. "("
+   * @param {string} close  the closing bracket, e.g. ")"
+   * @param {...Node} content  what stands between the brackets
+   */
+  function fenced(open, close, ...content) {
+    if (content.length === 0) throw new TypeError("a bracketed group needs content");
+    const attributes = keepBracketsAtTextSize(content) ? { stretchy: "false" } : {};
+    return element("mrow", [
+      token("mo", open, attributes),
+      ...content,
+      token("mo", close, attributes),
+    ]);
+  }
 
   return {
     /**
@@ -98,6 +150,7 @@ export function mathBuilder(doc) {
       requireParts("msup", [base, superscript]);
       return element("msup", [base, superscript]);
     },
+    fenced,
     /** A subscript and a superscript together, e.g. W with subscript kj and superscript (2). */
     msubsup(base, subscript, superscript) {
       requireParts("msubsup", [base, subscript, superscript]);
@@ -120,7 +173,7 @@ export function mathBuilder(doc) {
         "mtable",
         rows.map((row) => element("mtr", row.map(cell))),
       );
-      return element("mrow", [token("mo", "["), table, token("mo", "]")]);
+      return fenced("[", "]", table);
     },
     /**
      * A formula over several lines, laid out like TeX's "align": every row has the same number
@@ -151,9 +204,7 @@ export function mathBuilder(doc) {
      * @param {"beginner"|"advanced"} [view]
      */
     num(value, view = "advanced") {
-      return value < 0
-        ? element("mrow", [token("mo", "("), mn(value, view), token("mo", ")")])
-        : mn(value, view);
+      return value < 0 ? fenced("(", ")", mn(value, view)) : mn(value, view);
     },
   };
 }

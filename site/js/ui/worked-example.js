@@ -249,11 +249,7 @@ function inputFormulas() {
           F.mi("x"),
           F.mrow(
             F.mn("4"),
-            F.mo("("),
-            F.mi("r"),
-            F.mo("−"),
-            F.mn("1"),
-            F.mo(")"),
+            F.fenced("(", ")", F.mi("r"), F.mo("−"), F.mn("1")),
             F.mo("+"),
             F.mi("c"),
           ),
@@ -288,9 +284,7 @@ function hiddenFormulas(view) {
           [
             lead("="),
             F.mi("σ"),
-            F.mo("("),
-            F.sym("z", "j", 1),
-            F.mo(")"),
+            F.fenced("(", ")", F.sym("z", "j", 1)),
             F.mo("="),
             F.sigmoidOf(F.sym("z", "j", 1)),
           ],
@@ -324,9 +318,7 @@ function hiddenNeuronFormulas(neuron) {
       F.sym("a", j, 1),
       F.mo("="),
       F.mi("σ"),
-      F.mo("("),
-      F.mn(neuron.z),
-      F.mo(")"),
+      F.fenced("(", ")", F.mn(neuron.z)),
       F.mo("="),
       F.sigmoidOf(F.num(neuron.z)),
       F.mo("="),
@@ -416,7 +408,7 @@ function outputFormulas(view) {
 function lossFormulas(view) {
   const F = formulas();
   const t = view.target + 1;
-  const minusLog = (argument) => [F.mo("−"), F.mi("log"), F.mo("("), argument, F.mo(")")];
+  const minusLog = (argument) => [F.mo("−"), F.mi("log"), F.fenced("(", ")", argument)];
   return forView(
     "advanced",
     element(
@@ -465,19 +457,17 @@ function hiddenBlameFormulas(view) {
     F.block(
       F.sym("δ", "j", 1),
       F.mo("="),
-      F.mo("("),
-      F.sumSign("k", view.outputs.length),
-      F.sym("W", "kj", 2),
-      F.sym("δ", "k", 2),
-      F.mo(")"),
+      F.fenced(
+        "(",
+        ")",
+        F.sumSign("k", view.outputs.length),
+        F.sym("W", "kj", 2),
+        F.sym("δ", "k", 2),
+      ),
       F.mo("·"),
       a,
       F.mo("·"),
-      F.mo("("),
-      F.mn("1"),
-      F.mo("−"),
-      F.sym("a", "j", 1),
-      F.mo(")"),
+      F.fenced("(", ")", F.mn("1"), F.mo("−"), F.sym("a", "j", 1)),
     ),
   );
 }
@@ -490,18 +480,14 @@ function hiddenNeuronBlameFormulas(neuron) {
     "advanced",
     F.dense(
       F.aligned([
-        [F.sym("δ", neuron.neuron + 1, 1), [lead("="), F.mo("("), ...sum, F.mo(")")]],
+        [F.sym("δ", neuron.neuron + 1, 1), [lead("="), F.fenced("(", ")", ...sum)]],
         [
           null,
           [
             lead("·"),
             F.mn(neuron.a),
             F.mo("·"),
-            F.mo("("),
-            F.mn("1"),
-            F.mo("−"),
-            F.mn(neuron.a),
-            F.mo(")"),
+            F.fenced("(", ")", F.mn("1"), F.mo("−"), F.mn(neuron.a)),
           ],
         ],
         [null, [lead("="), F.num(neuron.blame), F.mo("·"), F.mn(neuron.slope)]],
@@ -535,7 +521,7 @@ function updateFormulas(view) {
   const outerProduct = () =>
     F.mrow(
       F.sym("δ", undefined, 2),
-      F.msup(F.mrow(F.mo("("), F.sym("a", undefined, 1), F.mo(")")), F.mi("⊤")),
+      F.msup(F.fenced("(", ")", F.sym("a", undefined, 1)), F.mi("⊤")),
     );
   return forView(
     "advanced",
@@ -613,15 +599,11 @@ function rerunFormulas(view) {
       F.mo("="),
       F.mo("−"),
       F.mi("log"),
-      F.mo("("),
-      prime("p", t),
-      F.mo(")"),
+      F.fenced("(", ")", prime("p", t)),
       F.mo("="),
       F.mo("−"),
       F.mi("log"),
-      F.mo("("),
-      F.mn(view.rerun.p[view.target]),
-      F.mo(")"),
+      F.fenced("(", ")", F.mn(view.rerun.p[view.target])),
       F.mo("="),
       F.mn(view.rerun.loss),
       F.mo(view.rerun.loss < view.loss.value ? "<" : "≥"),

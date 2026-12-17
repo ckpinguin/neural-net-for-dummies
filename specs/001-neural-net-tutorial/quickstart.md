@@ -80,7 +80,10 @@ by hand). Paths are relative to the repository root.
    - check that the inspector or lab state is unchanged (FR-008).
 2. **[auto]** The same spec reloads the page and checks that the view is remembered (FR-012).
    It also checks that the page still works when `localStorage` throws an error.
-3. **[manual]** In the advanced view of `#/backpropagation`, check that:
+3. **[auto]** `tests/e2e/math-delimiters.spec.js`. In the advanced view of every chapter and the
+   glossary, the two brackets of each pair are drawn at the same height, and a pair around
+   content that is not tall is drawn at text size (FR-011, SC-009, research R10 "Brackets").
+4. **[manual]** In the advanced view of `#/backpropagation`, check that:
    - every symbol is defined;
    - matrix dimensions are shown;
    - the chain-rule derivation for both layers is present (FR-011).
