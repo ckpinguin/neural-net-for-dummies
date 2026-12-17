@@ -5,7 +5,10 @@ read handwritten digits (the classic MNIST example). It starts from "an image is
 numbers" and goes all the way to exactly how every weight is nudged during learning.
 
 - **Beginner view and advanced view**: plain language and analogies, or the full notation,
-  matrix shapes and chain-rule derivations. Switch at any time.
+  matrix shapes and chain-rule derivations. Switch at any time. In the advanced view, the
+  "Notation" button in the header lists every symbol, on every page with formulas.
+- **Glossary**: every technical term has a dotted underline and opens a short explanation in
+  place.
 - **Worked example**: one digit followed through one complete learning step, with every number
   shown.
 - **Learning-step inspector**: step through a forward pass, the error, the backward pass and the

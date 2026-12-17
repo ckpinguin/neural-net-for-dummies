@@ -162,6 +162,28 @@ test("the view switch, a glossary term and the tools work with the keyboard only
   await expect(page.getByTestId("draw-probabilities")).toHaveAttribute("data-input", "drawing");
 });
 
+test("the notation opens, can be read and closes with the keyboard only (spec 002 FR-005)", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("nnfd.view", "advanced"));
+  await page.goto("/#/neuron");
+  await expect(activeSection(page)).toHaveAttribute("id", "neuron");
+
+  const button = page.getByTestId("notation-button");
+  const notation = page.getByTestId("notation");
+  await tabTo(page, "[data-testid='notation-button']");
+  await page.keyboard.press("Enter");
+  await expect(notation).toBeVisible();
+  await expect(notation).toHaveAttribute("role", "dialog");
+  await expect(notation).toHaveAccessibleName("Notation");
+
+  // Tab moves from the control into the notation, to its close button.
+  await tabTo(page, "[data-testid='notation-close']", 5);
+  await page.keyboard.press("Escape");
+  await expect(notation).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

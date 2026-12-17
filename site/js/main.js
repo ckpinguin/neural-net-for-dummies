@@ -12,6 +12,7 @@
 
 import { startRouter } from "./ui/router.js";
 import { startGlossary } from "./ui/glossary.js";
+import { startNotation } from "./ui/notation.js";
 import { startViewToggle } from "./ui/view-toggle.js";
 import { loadDataset, loadPretrained } from "./data/load.js";
 import { renderWhenLoaded } from "./ui/dom.js";
@@ -276,4 +277,5 @@ document.querySelector(".skip-link")?.addEventListener("click", (event) => {
 
 startViewToggle();
 startGlossary();
+startNotation();
 startRouter();

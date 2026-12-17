@@ -2,7 +2,8 @@
 //
 // The page is parsed with plain regular expressions. That is enough because the content follows
 // simple conventions: chapters are <section class="chapter"> elements that contain no nested
-// <section>, and every glossary definition is a <div popover> that contains no nested <div>.
+// <section>, and every glossary definition is a <div class="glossary-entry" popover> that contains
+// no nested <div>. The notation popover (spec 002) is a popover too, but not a glossary entry.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,9 +19,9 @@ const chapters = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)]
   .map(([, attributes, body]) => ({ id: attributes.match(/\bid="([^"]+)"/)[1], body }));
 
 /** Every glossary popover: { id, body }. */
-const glossaryEntries = [...html.matchAll(/<div\b([^>]*\bpopover\b[^>]*)>([\s\S]*?)<\/div>/g)].map(
-  ([, attributes, body]) => ({ id: attributes.match(/\bid="([^"]+)"/)?.[1], body }),
-);
+const glossaryEntries = [...html.matchAll(/<div\b([^>]*\bpopover\b[^>]*)>([\s\S]*?)<\/div>/g)]
+  .filter(([, attributes]) => /\bclass="[^"]*\bglossary-entry\b/.test(attributes))
+  .map(([, attributes, body]) => ({ id: attributes.match(/\bid="([^"]+)"/)?.[1], body }));
 
 /** The popovertarget of every glossary term button, with the chapter it appears in. */
 const termLinks = [...html.matchAll(/<button\b([^>]*)>/g)]
@@ -55,7 +56,7 @@ test("each chapter has content for the beginner view", () => {
   }
 });
 
-test("there are about 40 glossary terms, each a popover with an id of the form g-<term>", () => {
+test("there are at least 35 glossary terms, each a popover with an id of the form g-<term>", () => {
   assert.ok(glossaryEntries.length >= 35, `only ${glossaryEntries.length} glossary entries`);
   for (const { id } of glossaryEntries) assert.match(id ?? "", /^g-[a-z0-9-]+$/);
   const ids = glossaryEntries.map(({ id }) => id);
