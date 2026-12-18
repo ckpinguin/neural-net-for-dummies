@@ -14,6 +14,7 @@ import { startRouter } from "./ui/router.js";
 import { startGlossary } from "./ui/glossary.js";
 import { startNotation } from "./ui/notation.js";
 import { startViewToggle } from "./ui/view-toggle.js";
+import { startThemeToggle } from "./ui/theme-toggle.js";
 import { loadDataset, loadPretrained } from "./data/load.js";
 import { renderWhenLoaded } from "./ui/dom.js";
 import {
@@ -276,6 +277,7 @@ document.querySelector(".skip-link")?.addEventListener("click", (event) => {
 });
 
 startViewToggle();
+startThemeToggle();
 startGlossary();
 startNotation();
 startRouter();

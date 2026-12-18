@@ -27,7 +27,9 @@ import {
   precisionNote,
   refreshNumbers,
   onViewChange,
+  onThemeChange,
   currentView,
+  schemeColor,
 } from "./dom.js";
 import { formulas, substitutedUpdate, generalUpdateRow } from "./formulas.js";
 import { createWorkedExampleNetwork, WORKED_EXAMPLE } from "./worked-example.js";
@@ -203,8 +205,8 @@ function drawCursor(canvas, pixel) {
   const scale = canvas.width / IMAGE_WIDTH;
   const row = Math.floor(pixel / IMAGE_WIDTH);
   const col = pixel % IMAGE_WIDTH;
-  context.strokeStyle =
-    getComputedStyle(canvas).getPropertyValue("--color-focus").trim() || "#b85400";
+  // Resolved to the active color scheme's focus color (see schemeColor in dom.js).
+  context.strokeStyle = schemeColor("--color-focus") || "#b85400";
   context.lineWidth = 2;
   context.strokeRect(col * scale + 1, row * scale + 1, scale - 2, scale - 2);
 }
@@ -1380,6 +1382,9 @@ export function mountInspector(container, dataset, pretrained) {
     );
   });
   onViewChange(() => refreshNumbers(root));
+  // The selected pixel's frame is drawn on a canvas in the scheme's focus color, so a new color
+  // scheme needs a redraw (spec 003 FR-012).
+  onThemeChange(() => render());
 
   container.replaceChildren(root);
   showMode();

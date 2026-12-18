@@ -1,33 +1,38 @@
 /*
  * Base styles: colors, typography, page layout, focus and motion (FR-031–FR-033).
  *
- * Colors are defined once as custom properties and redefined for dark mode. Every text color
+ * Colors are defined once as custom properties, each with its light and its dark value:
+ * light-dark(<light>, <dark>) picks the value that matches the element's `color-scheme`.
+ * `color-scheme` follows the system setting, unless the reader chose a scheme with the button
+ * in the header, which sets data-theme="light" or "dark" on <html> (spec 003). Every text color
  * meets WCAG 2.1 AA contrast (4.5:1) on its background in both schemes, and borders that
- * matter for using a control meet 3:1.
+ * matter for using a control meet 3:1 (checked by tests/unit/theme-contrast.test.js).
  */
 
 :root {
+  /* Follow the system setting unless the reader chose a scheme (see the rules below). */
   color-scheme: light dark;
 
-  --color-bg: #fbfaf8;
-  --color-surface: #ffffff;
-  --color-surface-2: #f1efea;
-  --color-text: #1c1d21;
-  --color-text-muted: #525866;
-  --color-border: #d8d4cc;
-  --color-border-strong: #857f75;
-  --color-accent: #1d5fbf;
-  --color-accent-strong: #164a96;
-  --color-accent-contrast: #ffffff;
-  --color-focus: #b85400;
-  --color-positive: #1f5fa8;
-  --color-negative: #b3261e;
-  --color-success: #1d7238;
-  --color-error: #b3261e;
-  --color-highlight: #fff1b8;
-  --color-highlight-border: #9a7600;
-  --color-notice-bg: #fff6df;
-  --color-notice-border: #b98c00;
+  /* Each color is written as light-dark(<light value>, <dark value>). */
+  --color-bg: light-dark(#fbfaf8, #131518);
+  --color-surface: light-dark(#ffffff, #1b1e22);
+  --color-surface-2: light-dark(#f1efea, #252930);
+  --color-text: light-dark(#1c1d21, #eceae6);
+  --color-text-muted: light-dark(#525866, #a9aeb7);
+  --color-border: light-dark(#d8d4cc, #363b43);
+  --color-border-strong: light-dark(#857f75, #7a818c);
+  --color-accent: light-dark(#1d5fbf, #8db8ff);
+  --color-accent-strong: light-dark(#164a96, #b6d1ff);
+  --color-accent-contrast: light-dark(#ffffff, #0c1a33);
+  --color-focus: light-dark(#b85400, #ffb35c);
+  --color-positive: light-dark(#1f5fa8, #84b6ff);
+  --color-negative: light-dark(#b3261e, #ff8f85);
+  --color-success: light-dark(#1d7238, #74d491);
+  --color-error: light-dark(#b3261e, #ff8f85);
+  --color-highlight: light-dark(#fff1b8, #3b3210);
+  --color-highlight-border: light-dark(#9a7600, #d6b23a);
+  --color-notice-bg: light-dark(#fff6df, #2d2614);
+  --color-notice-border: light-dark(#b98c00, #b8901c);
 
   --font-body:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
@@ -38,28 +43,15 @@
   --header-height: 3.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #131518;
-    --color-surface: #1b1e22;
-    --color-surface-2: #252930;
-    --color-text: #eceae6;
-    --color-text-muted: #a9aeb7;
-    --color-border: #363b43;
-    --color-border-strong: #7a818c;
-    --color-accent: #8db8ff;
-    --color-accent-strong: #b6d1ff;
-    --color-accent-contrast: #0c1a33;
-    --color-focus: #ffb35c;
-    --color-positive: #84b6ff;
-    --color-negative: #ff8f85;
-    --color-success: #74d491;
-    --color-error: #ff8f85;
-    --color-highlight: #3b3210;
-    --color-highlight-border: #d6b23a;
-    --color-notice-bg: #2d2614;
-    --color-notice-border: #b8901c;
-  }
+/* The reader's choice from the color scheme button (site/js/ui/theme-toggle.js) is the
+   data-theme attribute on <html>. It overrides the system setting for every color above and
+   for the browser's own controls, such as scroll bars and form fields. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* ---- Reset and typography ------------------------------------------------------------------ */
@@ -739,4 +731,45 @@ button.term:hover {
 
 .notation-button:hover {
   background: var(--color-surface-2);
+}
+
+/* ---- The color scheme button (header, spec 003) ------------------------------------------------------ */
+
+/* A square button with the same outline as the notation button. Pressed (dark colors shown), it
+   is filled with the accent color, like the "on" state of the view switch. No transition: the
+   colors change at once (spec 003 FR-014). */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+  display: none;
+}
+
+.theme-toggle:hover {
+  background: var(--color-surface-2);
+}
+
+.theme-toggle[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.theme-toggle[aria-pressed="true"]:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+
+.theme-toggle__icon {
+  fill: currentColor;
 }

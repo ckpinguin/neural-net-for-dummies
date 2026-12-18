@@ -91,6 +91,7 @@ The test hooks inside each tool are `data-testid` attributes:
 | --- | --- | --- |
 | `nnfd.view` | `"beginner"` or `"advanced"` | `"beginner"` |
 | `nnfd.lastChapter` | a chapter id | none (the start page is shown) |
+| `nnfd.theme` | `"light"` or `"dark"`, written only when the reader presses the color scheme button (spec 003) | none: follow the system setting |
 
 No other data is stored. Drawings and training sessions are never stored or sent anywhere
 (FR-030).

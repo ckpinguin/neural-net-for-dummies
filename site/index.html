@@ -14,14 +14,19 @@
     <link rel="stylesheet" href="styles/tools.css" />
     <script>
       // Runs before the page is drawn. It marks that JavaScript is on (so only one chapter is
-      // shown at a time) and applies the remembered view, so the page does not flicker.
+      // shown at a time) and applies the remembered view and color scheme, so the page does not
+      // flicker. Without a remembered color scheme, the page follows the system setting.
       document.documentElement.classList.add("js");
       try {
         if (localStorage.getItem("nnfd.view") === "advanced") {
           document.documentElement.dataset.view = "advanced";
         }
+        const theme = localStorage.getItem("nnfd.theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
       } catch {
-        // Storage can be blocked; the beginner view is then used.
+        // Storage can be blocked; the beginner view and the system's color scheme are then used.
       }
     </script>
     <script nomodule>
@@ -44,6 +49,25 @@
           <a href="#/">Neural Net <span class="site-title__small">for Dummies</span></a>
         </h1>
         <div class="header-controls">
+          <button
+            type="button"
+            class="theme-toggle"
+            aria-label="Dark mode"
+            aria-pressed="false"
+            data-testid="theme-toggle"
+            hidden
+          >
+            <svg
+              class="theme-toggle__icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+            </svg>
+          </button>
           <button
             type="button"
             class="notation-button"

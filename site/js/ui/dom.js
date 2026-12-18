@@ -26,6 +26,37 @@ export function onViewChange(callback) {
 }
 
 /**
+ * Calls `callback(theme)` every time the page switches between light and dark colors (the
+ * `themechange` event from theme-toggle.js). Drawings on a <canvas> that use scheme colors
+ * redraw here; everything styled with CSS switches by itself.
+ * @param {(theme: "light"|"dark") => void} callback
+ */
+export function onThemeChange(callback) {
+  document.addEventListener("themechange", (event) => callback(event.detail.theme));
+}
+
+/**
+ * The color a CSS color token has right now, in the active color scheme.
+ *
+ * The tokens in base.css are written as light-dark(<light>, <dark>). Reading a token with
+ * getPropertyValue() returns that text unchanged, which a canvas cannot use. Giving an element
+ * `color: var(token)` makes the browser resolve it to one plain color, so this reads the
+ * computed color of a hidden probe element instead.
+ *
+ * @param {string} name  a custom property from base.css, e.g. "--color-focus"
+ * @returns {string}  the resolved color, e.g. "rgb(184, 84, 0)"
+ */
+export function schemeColor(name) {
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  probe.style.color = `var(${name})`;
+  document.body.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
  * Creates an element.
  *
  * @param {string} tag  e.g. "div"

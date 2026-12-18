@@ -2,7 +2,8 @@
  * Remembered settings, kept in the browser's localStorage (contracts/ui-contract.md
  * "Stored settings").
  *
- * Only two values are ever stored: the chosen view and the last chapter. localStorage can be
+ * Only three values are ever stored: the chosen view, the last chapter and the chosen color
+ * scheme (spec 003). localStorage can be
  * missing or throw (private browsing, blocked cookies, a full quota), so every access is
  * wrapped and falls back to a default. The page always works without storage.
  */
@@ -11,6 +12,7 @@
 export const STORAGE_KEYS = {
   view: "nnfd.view",
   lastChapter: "nnfd.lastChapter",
+  theme: "nnfd.theme",
 };
 
 /**
@@ -20,6 +22,16 @@ export const STORAGE_KEYS = {
  */
 export function isView(value) {
   return value === "beginner" || value === "advanced";
+}
+
+/**
+ * Whether a value is a valid color scheme. Anything else stored under STORAGE_KEYS.theme counts
+ * as "no choice", and the page follows the system setting (spec 003 FR-009).
+ * @param {unknown} value
+ * @returns {boolean}  true for "light" or "dark"
+ */
+export function isTheme(value) {
+  return value === "light" || value === "dark";
 }
 
 /** Returns window.localStorage, or null if the browser refuses access to it. */

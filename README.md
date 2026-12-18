@@ -7,6 +7,8 @@ numbers" and goes all the way to exactly how every weight is nudged during learn
 - **Beginner view and advanced view**: plain language and analogies, or the full notation,
   matrix shapes and chain-rule derivations. Switch at any time. In the advanced view, the
   "Notation" button in the header lists every symbol, on every page with formulas.
+- **Light and dark colors**: the page follows your system setting. The moon button in the
+  header switches between light and dark colors, and your browser remembers the choice.
 - **Glossary**: every technical term has a dotted underline and opens a short explanation in
   place.
 - **Worked example**: one digit followed through one complete learning step, with every number
@@ -83,7 +85,8 @@ site/                  everything that is deployed (static files, no build step)
   js/nn/               the neural network: random numbers, activations, loss, network, training
   js/data/             loading and decoding the bundled data, preparing drawings
   js/training/         the background worker that runs the training lab
-  js/ui/               chapters' figures and tools: inspector, lab, drawing, diagrams, charts
+  js/ui/               chapters' figures and tools (inspector, lab, drawing, diagrams, charts)
+                       and the header controls (view switch, notation, color scheme button)
   js/util/             number formatting, MathML builders, stored settings
   data/                MNIST subset, ready-trained weights, manifest.json, LICENSE-DATA.md
 scripts/               serve.mjs (development server), prepare-data.mjs, train-pretrained.mjs

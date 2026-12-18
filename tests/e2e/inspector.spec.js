@@ -3,6 +3,7 @@
 
 import { test, expect } from "@playwright/test";
 import { PHASES } from "../../site/js/ui/inspector-state.js";
+import { selectInspectorPixel, frameColor, FOCUS_COLOR } from "./inspector-frame.js";
 
 const tool = (page) => page.locator("[data-tool='inspector']");
 const phase = (page) => page.getByTestId("inspector-phase");
@@ -123,3 +124,16 @@ test("the compare phase shows the old and new output and loss side by side (FR-0
   const after = await readValue(compare, "loss-after");
   expect(after).toBeLessThan(before);
 });
+
+// Spec 003 FR-012: the frame is drawn in the active scheme's focus colour. Its colour token is
+// defined with light-dark(), so the inspector must resolve it rather than read the raw value.
+for (const scheme of ["light", "dark"]) {
+  test.describe(`with the system set to ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("the selected pixel's frame is drawn in the focus colour", async ({ page }) => {
+      const pixel = await selectInspectorPixel(page);
+      await expect.poll(() => frameColor(page, pixel)).toBe(FOCUS_COLOR[scheme]);
+    });
+  });
+}

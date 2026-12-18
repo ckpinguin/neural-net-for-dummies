@@ -9,6 +9,7 @@ import {
   writePreference,
   STORAGE_KEYS,
   isView,
+  isTheme,
 } from "../../site/js/util/storage.js";
 import { CHAPTER_IDS, isChapterId } from "../../site/js/ui/router.js";
 
@@ -80,4 +81,27 @@ test("isView and isChapterId accept only valid values", () => {
   assert.equal(CHAPTER_IDS.length, 13);
   for (const id of CHAPTER_IDS) assert.ok(isChapterId(id));
   assert.ok(!isChapterId("glossary") && !isChapterId("") && !isChapterId(undefined));
+});
+
+// ---- The color scheme (spec 003, data-model.md "Colour scheme preference") ---------------------
+
+test("the color scheme is stored under nnfd.theme", () => {
+  assert.equal(STORAGE_KEYS.theme, "nnfd.theme");
+});
+
+test("isTheme accepts exactly light and dark", () => {
+  assert.ok(isTheme("light") && isTheme("dark"));
+  for (const value of ["", "Dark", "LIGHT", "system", " dark", null, undefined, 1]) {
+    assert.ok(!isTheme(value), `isTheme(${JSON.stringify(value)})`);
+  }
+});
+
+test("a stored color scheme is read back; anything else means no choice", () => {
+  const read = (storage) => readPreference(STORAGE_KEYS.theme, isTheme, null, storage);
+  assert.equal(read(fakeStorage({ "nnfd.theme": "dark" })), "dark");
+  assert.equal(read(fakeStorage({ "nnfd.theme": "light" })), "light");
+  assert.equal(read(fakeStorage()), null);
+  assert.equal(read(fakeStorage({ "nnfd.theme": "purple" })), null);
+  assert.equal(read(throwingStorage), null);
+  assert.equal(read(null), null);
 });

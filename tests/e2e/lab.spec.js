@@ -127,3 +127,15 @@ test("after init, the page's own copy of the dataset is still usable (contracts/
   await expect(page.locator("[data-figure='pixel-grid']")).toHaveAttribute("data-ready", "true");
   await expect(page.getByTestId("pixel-readout")).toContainText(/brightness/i);
 });
+
+test("switching the color scheme does not disturb a running training (spec 003 FR-002)", async ({
+  page,
+}) => {
+  await page.getByTestId("lab-start").click();
+  await expect(state(page)).toHaveAttribute("data-state", "running");
+  await page.getByTestId("theme-toggle").click();
+  await expect(page.getByTestId("theme-toggle")).toHaveAttribute("aria-pressed", "true");
+  const before = await steps(page);
+  await expect.poll(() => steps(page)).toBeGreaterThan(before);
+  await expect(state(page)).toHaveAttribute("data-state", "running");
+});

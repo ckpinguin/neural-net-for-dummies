@@ -187,3 +187,13 @@ test.describe("on a phone", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
   });
 });
+
+test("switching the color scheme keeps the drawing (spec 003 FR-002)", async ({ page }) => {
+  await drawOne(page);
+  await expect(probabilities(page)).toHaveAttribute("data-input", "drawing");
+  const before = await readProbabilities(page);
+  await page.getByTestId("theme-toggle").click();
+  await expect(page.getByTestId("theme-toggle")).toHaveAttribute("aria-pressed", "true");
+  await expect(probabilities(page)).toHaveAttribute("data-input", "drawing");
+  expect(await readProbabilities(page)).toEqual(before);
+});
